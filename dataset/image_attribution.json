@@ -1,0 +1,116 @@
+{
+  "water-pump": {
+    "image_path": "/images/catalog/water-pump.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Centrifugal_monoblock_pump.jpg",
+    "image_license": "CC BY-SA 4.0",
+    "image_type": "licensed_photo"
+  },
+  "submersible-pump": {
+    "image_path": "/images/catalog/submersible-pump.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:HH_borewell_submersible_pumps.jpg",
+    "image_license": "CC BY-SA 3.0",
+    "image_type": "licensed_photo"
+  },
+  "sprinkler": {
+    "image_path": "/images/catalog/sprinkler.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Agricultural_field_being_irrigated_with_sprinklers.jpg",
+    "image_license": "CC0",
+    "image_type": "licensed_photo"
+  },
+  "drip-irrigation": {
+    "image_path": "/images/catalog/drip-irrigation.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Drip_tubes-GAP.jpg",
+    "image_license": "Public domain",
+    "image_type": "licensed_photo"
+  },
+  "knapsack-sprayer": {
+    "image_path": "/images/catalog/knapsack-sprayer.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Description_of_a_New_Knapsack_Sprayer_(1890)_fig._1.jpg",
+    "image_license": "Public domain",
+    "image_type": "licensed_photo"
+  },
+  "brush-cutter": {
+    "image_path": "/images/catalog/brush-cutter.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Bonsai_tools.jpg",
+    "image_license": "CC BY-SA 3.0",
+    "image_type": "licensed_photo"
+  },
+  "milking-machine": {
+    "image_path": "/images/catalog/milking-machine.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Cow_Milking_Machine_03.jpg",
+    "image_license": "CC BY-SA 4.0",
+    "image_type": "licensed_photo"
+  },
+  "tractor-trailer": {
+    "image_path": "/images/catalog/tractor-trailer.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Tractor_%5E_trailer_at_Byne%27s_Farm_-_geograph.org.uk_-_4769530.jpg",
+    "image_license": "CC BY-SA 2.0",
+    "image_type": "licensed_photo"
+  },
+  "disc-harrow": {
+    "image_path": "/images/catalog/disc-harrow.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:2010_,_Disc_harrow_and_tractor_at_work_-_geograph.org.uk_-_2080701.jpg",
+    "image_license": "CC BY-SA 2.0",
+    "image_type": "licensed_photo"
+  },
+  "rice-transplanter": {
+    "image_path": "/images/catalog/rice-transplanter.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Bulakenyo_farmer_transplanting_Oryza_sativa_palay_seedling_in_Guiguinto_rice_paddy_01.jpg",
+    "image_license": "CC BY-SA 4.0",
+    "image_type": "licensed_photo"
+  },
+  "chaff-cutter": {
+    "image_path": "/images/catalog/chaff-cutter.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Bradford_Industrial_Museum_013.jpg",
+    "image_license": "CC BY 3.0",
+    "image_type": "licensed_photo"
+  },
+  "baler": {
+    "image_path": "/images/catalog/baler.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Hay_baler_-_geograph.org.uk_-_6924758.jpg",
+    "image_license": "CC BY-SA 2.0",
+    "image_type": "licensed_photo"
+  },
+  "agricultural-drone": {
+    "image_path": "/images/catalog/agricultural-drone.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Agricultural_drone_spraying_on_paddy_field.jpg",
+    "image_license": "CC BY-SA 4.0",
+    "image_type": "licensed_photo"
+  },
+  "hand-sickle-hoe": {
+    "image_path": "/images/catalog/hand-sickle-hoe.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Farm_and_garden_supplies_(16374428400).jpg",
+    "image_license": "CC BY 2.0",
+    "image_type": "licensed_photo"
+  },
+  "sickle": {
+    "image_path": "/images/catalog/sickle.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Sickle_-_%E0%A6%95%E0%A6%BE%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A7%87_-_DSC00431.jpg",
+    "image_license": "CC BY-SA 4.0",
+    "image_type": "licensed_photo"
+  },
+  "pruning-shears": {
+    "image_path": "/images/catalog/pruning-shears.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Collection_of_secateurs.jpg",
+    "image_license": "CC BY-SA 4.0",
+    "image_type": "licensed_photo"
+  },
+  "fertilizer-spreader": {
+    "image_path": "/images/catalog/fertilizer-spreader.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:A_Dusting_of_Fertilizer_near_Mayall%27s_Coppice_-_geograph.org.uk_-_156926.jpg",
+    "image_license": "CC BY-SA 2.0",
+    "image_type": "licensed_photo"
+  },
+  "solar-pump": {
+    "image_path": "/images/catalog/solar-pump.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Irrigation_and_Water_(20150827-NRCS-LSC-0091).jpg",
+    "image_license": "Public domain",
+    "image_type": "licensed_photo"
+  },
+  "potato-digger": {
+    "image_path": "/images/catalog/potato-digger.jpg",
+    "image_source": "https://commons.wikimedia.org/wiki/File:At_the_end_of_the_ridge_-_geograph.org.uk_-_982761.jpg",
+    "image_license": "CC BY-SA 2.0",
+    "image_type": "licensed_photo"
+  }
+}

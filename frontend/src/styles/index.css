@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root {
+  --agri-forest: #102C24;
+  --agri-emerald: #174B38;
+  --agri-lime: #B7E36A;
+  --agri-lime-hover: #C6EC82;
+  --agri-ivory: #F5F3E9;
+  --agri-sage: #DDE7D5;
+  --agri-charcoal: #202923;
+  --agri-white: #FFFFFF;
+  --agri-muted: #737D75;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    background-color: var(--agri-ivory);
+    color: var(--agri-charcoal);
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    color: var(--agri-forest);
+    letter-spacing: -0.02em;
+  }
+}
+
+.luxury-card,
+.agri-card {
+  background-color: var(--agri-white);
+  border: 1px solid var(--agri-sage);
+  box-shadow: 0 6px 24px -6px rgba(16, 44, 36, 0.07);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease;
+}
+
+.luxury-card:hover,
+.agri-card:hover {
+  box-shadow: 0 16px 36px -10px rgba(16, 44, 36, 0.14);
+}
+
+.agri-hero-surface {
+  background-color: #102C24;
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(183, 227, 106, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 12% 85%, rgba(23, 75, 56, 0.85) 0%, transparent 55%),
+    linear-gradient(135deg, #102C24 0%, #174B38 100%);
+}
+
+.agri-gradient-primary {
+  background-image: linear-gradient(135deg, #102C24 0%, #174B38 100%);
+}
+
+.agri-gradient-btn {
+  background-image: linear-gradient(135deg, #174B38 0%, #24684E 100%);
+}
+
+.btn-lime {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  border-radius: 0.875rem;
+  padding: 0.65rem 1.35rem;
+  font-family: 'Manrope', 'Noto Sans Devanagari', sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #102C24;
+  background-color: #B7E36A;
+  box-shadow: 0 4px 14px rgba(183, 227, 106, 0.28);
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-lime:hover {
+  background-color: #C6EC82;
+  box-shadow: 0 8px 20px rgba(183, 227, 106, 0.35);
+}
+
+.btn-lime:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1.25rem;
+  font-family: 'Manrope', 'Noto Sans Devanagari', sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background-image: linear-gradient(135deg, #102C24 0%, #174B38 100%);
+  box-shadow: 0 3px 10px rgba(16, 44, 36, 0.18);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 18px rgba(16, 44, 36, 0.25);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1px solid #C8D6BE;
+  background-color: #FFFFFF;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #102C24;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.btn-outline:hover {
+  background-color: #DDE7D5;
+  border-color: #174B38;
+}
+
+.btn-outline:active {
+  transform: scale(0.98);
+}
+
+.agri-input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1px solid #CFDACC;
+  background-color: #F5F3E9;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  color: #202923;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.agri-input:focus {
+  border-color: #174B38;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(183, 227, 106, 0.35);
+  outline: none;
+}
+
+.agri-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #102C24;
+  margin-bottom: 0.375rem;
+}
