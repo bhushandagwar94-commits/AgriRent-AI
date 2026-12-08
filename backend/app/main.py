@@ -11,6 +11,7 @@ from app.api.routes import admin, assistant, auth, bookings, catalog, equipment,
 from app.core.config import get_settings
 from app.database.import_catalog import import_master_catalog
 from app.database.seed import seed_initial_data
+from app.database.seed_reference_data import seed_reference_tables
 from app.database.session import Base, SessionLocal, engine, ensure_sqlite_schema
 
 settings = get_settings()
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI):
     try:
         seed_initial_data(db)
         import_master_catalog(db)
+        seed_reference_tables(db)
     finally:
         db.close()
 

@@ -9,10 +9,12 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.database.session import get_db
 from app.models.models import (
+    District,
     Equipment,
     EquipmentCatalogItem,
     EquipmentCategory,
     EquipmentSubcategory,
+    State,
 )
 
 router = APIRouter(prefix="/api/catalog", tags=["Equipment Catalogue"])
@@ -181,6 +183,54 @@ def search_catalog(
         "page": page,
         "page_size": page_size,
         "total_pages": total_pages,
+    }
+
+
+@router.get("/stats")
+def get_catalog_stats(db: Session = Depends(get_db)):
+    """Return honest counts of verified vs unverified catalogue records and hierarchy."""
+    total_items = db.query(func.count(EquipmentCatalogItem.id)).scalar() or 0
+    verified_count = (
+        db.query(func.count(EquipmentCatalogItem.id))
+        .filter(
+            EquipmentCatalogItem.verification_status.in_(
+                ["verified_reference", "manufacturer_verified"]
+            )
+        )
+        .scalar()
+        or 0
+    )
+    unverified_count = total_items - verified_count
+    categories_count = db.query(func.count(EquipmentCategory.id)).scalar() or 0
+    subcategories_count = db.query(func.count(EquipmentSubcategory.id)).scalar() or 0
+    return {
+        "total_items": total_items,
+        "verified_count": verified_count,
+        "unverified_count": unverified_count,
+        "categories_count": categories_count,
+        "subcategories_count": subcategories_count,
+    }
+
+
+@router.get("/locations")
+def get_catalog_locations(db: Session = Depends(get_db)):
+    """Return all 28 Indian states and 8 union territories with districts from DB."""
+    states = db.query(State).order_by(State.name.asc()).all()
+    districts = db.query(District).order_by(District.name.asc()).all()
+    districts_by_state: dict[int, list[str]] = {}
+    for d in districts:
+        districts_by_state.setdefault(d.state_id, []).append(d.name)
+    return {
+        "total_states_and_uts": len(states),
+        "states": [
+            {
+                "id": s.id,
+                "name": s.name,
+                "is_union_territory": s.is_union_territory,
+                "districts": districts_by_state.get(s.id, []),
+            }
+            for s in states
+        ],
     }
 
 

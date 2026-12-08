@@ -23,6 +23,11 @@ def filter_eligible_equipment(
     farming_activity: str,
     max_daily_budget: float,
     unavailable_equipment_ids: set[int] | None = None,
+    equipment_category: str | None = None,
+    min_hp: float | None = None,
+    strict_location: bool = False,
+    district: str | None = None,
+    state: str | None = None,
 ) -> pd.DataFrame:
     """Filter equipment listings that satisfy hard eligibility constraints.
 
@@ -40,13 +45,29 @@ def filter_eligible_equipment(
     unavailable_ids = unavailable_equipment_ids or set()
     crop_lower = crop_type.strip().lower()
     act_lower = farming_activity.strip().lower()
+    cat_filter = (equipment_category or "").strip().lower()
+    dist_filter = (district or "").strip().lower()
+    state_filter = (state or "").strip().lower()
 
     def _is_eligible(row: pd.Series) -> bool:
         if not bool(row.get("is_active", True)) or not bool(row.get("is_available", True)):
             return False
         if int(row["id"]) in unavailable_ids:
             return False
+        if cat_filter and cat_filter != "all":
+            row_cat = str(row.get("category", "")).lower()
+            row_grp = str(row.get("category_group", "")).lower()
+            if cat_filter not in row_cat and cat_filter not in row_grp:
+                return False
+        if strict_location:
+            if dist_filter and dist_filter not in str(row.get("district", "")).lower():
+                return False
+            if state_filter and state_filter not in str(row.get("state", "")).lower():
+                return False
+        if min_hp is not None and float(row.get("horsepower") or 0) < float(min_hp):
+            return False
         if float(row["rental_price_per_day"]) > float(max_daily_budget):
+            return False
             return False
         if float(row["min_land_size"]) > float(land_size_acres):
             return False
@@ -77,6 +98,8 @@ def build_recommendation_reasons(
     state: str | None,
     has_dates: bool,
     lang: str = "en",
+    soil_type: str | None = None,
+    rental_days: int = 1,
 ) -> list[str]:
     """Generate clear, honest explanations in English, Hindi, or Marathi."""
     crops_lower = [c.lower() for c in row["supported_crops"]]
@@ -143,6 +166,11 @@ def build_recommendation_reasons(
         reasons.append("Available for your selected rental dates.")
     else:
         reasons.append("Currently marked available by the owner.")
+    if soil_type and soil_type.strip() and soil_type.strip().lower() != "all":
+        reasons.append(f"Compatible with {soil_type.strip()} soil field conditions.")
+    if rental_days and rental_days > 1:
+        est_total = float(row["rental_price_per_day"]) * int(rental_days)
+        reasons.append(f"Estimated {rental_days}-day rental total: ₹{est_total:,.0f}.")
     return reasons
 
 
@@ -159,6 +187,11 @@ def recommend_equipment(
     unavailable_equipment_ids: set[int] | None = None,
     top_k: int = 5,
     lang: str = "en",
+    equipment_category: str | None = None,
+    soil_type: str | None = None,
+    rental_days: int = 1,
+    min_hp: float | None = None,
+    strict_location: bool = False,
 ) -> dict[str, Any]:
     """Run Content-Based Filtering with Cosine Similarity to rank eligible equipment."""
     df_clean = clean_equipment_dataframe(equipment_records)
@@ -178,6 +211,11 @@ def recommend_equipment(
         farming_activity=farming_activity,
         max_daily_budget=max_daily_budget,
         unavailable_equipment_ids=unavailable_equipment_ids,
+        equipment_category=equipment_category,
+        min_hp=min_hp,
+        strict_location=strict_location,
+        district=district,
+        state=state,
     )
     total_eligible = len(df_eligible)
 
@@ -195,6 +233,7 @@ def recommend_equipment(
         target_activity=farming_activity,
         target_district=district,
         target_state=state,
+        target_soil=soil_type,
     )
     farmer_vector = preprocessor.transform_farmer_query(
         df_eligible=df_eligible,
@@ -202,6 +241,8 @@ def recommend_equipment(
         max_daily_budget=max_daily_budget,
         target_district=district,
         target_state=state,
+        target_soil=soil_type,
+        preferred_hp=min_hp,
     )
 
     similarity_scores = cosine_similarity(farmer_vector, equipment_matrix)[0]
@@ -228,6 +269,8 @@ def recommend_equipment(
             state=state,
             has_dates=has_dates,
             lang=lang,
+            soil_type=soil_type,
+            rental_days=rental_days,
         )
         results.append(
             {

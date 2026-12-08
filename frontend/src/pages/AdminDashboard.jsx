@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { BarChart3, Users, Tractor, CalendarCheck, MessageSquare, BookOpen } from 'lucide-react'
+import { BarChart3, Users, Tractor, CalendarCheck, MessageSquare, BookOpen, Database, Upload } from 'lucide-react'
 import api from '../services/api'
 import DashboardShell from '../components/DashboardShell'
 import CountUp from '../components/reactbits/CountUp'
@@ -49,6 +49,11 @@ export default function AdminDashboard() {
   const [catalogItems, setCatalogItems] = useState([])
   const [catalogTotal, setCatalogTotal] = useState(0)
   const [catalogSearch, setCatalogSearch] = useState('')
+  const [systemStatus, setSystemStatus] = useState(null)
+  const [mlEval, setMlEval] = useState(null)
+  const [importFile, setImportFile] = useState(null)
+  const [importPreview, setImportPreview] = useState(null)
+  const [lastBatchId, setLastBatchId] = useState('')
   const [message, setMessage] = useState('')
 
   const loadAll = () => {
@@ -59,8 +64,10 @@ export default function AdminDashboard() {
       api.get('/api/admin/bookings'),
       api.get('/api/admin/reviews'),
       api.get('/api/admin/catalog', { params: { page: 1, page_size: 25, search: catalogSearch || undefined } }),
+      api.get('/api/admin/system-status'),
+      api.get('/api/recommendations/evaluation'),
     ])
-      .then(([sRes, uRes, eRes, bRes, rRes, cRes]) => {
+      .then(([sRes, uRes, eRes, bRes, rRes, cRes, sysRes, mlRes]) => {
         setStats(sRes.data)
         setUsers(uRes.data || [])
         setEquipment(eRes.data || [])
@@ -68,6 +75,8 @@ export default function AdminDashboard() {
         setReviews(rRes.data || [])
         setCatalogItems(cRes.data?.items || [])
         setCatalogTotal(cRes.data?.total || 0)
+        setSystemStatus(sysRes.data || null)
+        setMlEval(mlRes.data || null)
       })
       .catch(() => {})
   }
@@ -116,9 +125,50 @@ export default function AdminDashboard() {
     }
   }
 
+  const handleImportPreview = async () => {
+    if (!importFile) return
+    const fd = new FormData()
+    fd.append('file', importFile)
+    try {
+      const { data } = await api.post('/api/admin/catalog/import-file-preview', fd)
+      setImportPreview(data)
+      setMessage(`Preview ready: ${data.ready_to_import} ready, ${data.duplicates} duplicates, ${data.error_count} errors.`)
+    } catch (err) {
+      setMessage(err.response?.data?.detail || 'Could not preview import file.')
+    }
+  }
+
+  const handleImportCommit = async () => {
+    if (!importFile) return
+    const fd = new FormData()
+    fd.append('file', importFile)
+    try {
+      const { data } = await api.post('/api/admin/catalog/import-file-commit', fd)
+      setLastBatchId(data.batch_id)
+      setImportPreview(null)
+      setMessage(`Imported ${data.inserted} items (Batch: ${data.batch_id}).`)
+      loadAll()
+    } catch (err) {
+      setMessage(err.response?.data?.detail || 'Import commit failed.')
+    }
+  }
+
+  const handleImportRollback = async () => {
+    if (!lastBatchId) return
+    try {
+      const { data } = await api.post(`/api/admin/catalog/import-rollback/${lastBatchId}`)
+      setMessage(`Rolled back ${data.rolled_back_records} records from ${data.batch_id}.`)
+      setLastBatchId('')
+      loadAll()
+    } catch (err) {
+      setMessage(err.response?.data?.detail || 'Rollback failed.')
+    }
+  }
+
   const navItems = [
     { key: 'analytics', label: 'Regional & Category Analytics', icon: BarChart3 },
     { key: 'catalog', label: 'Master Catalogue', icon: BookOpen, badge: catalogTotal },
+    { key: 'system', label: 'Supabase, ML & Import', icon: Database },
     { key: 'users', label: 'Users', icon: Users, badge: users.length },
     { key: 'equipment', label: 'Equipment', icon: Tractor, badge: equipment.length },
     { key: 'bookings', label: 'Bookings', icon: CalendarCheck, badge: bookings.length },
@@ -392,6 +442,112 @@ export default function AdminDashboard() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {tab === 'system' && (
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="agri-card rounded-2xl p-6">
+              <h3 className="text-[17px] font-bold text-[#102C24]">Database & Supabase Connection Status</h3>
+              {systemStatus ? (
+                <div className="mt-4 space-y-2 text-sm text-[#202923]">
+                  <p>
+                    <strong>Connection Mode:</strong>{' '}
+                    <span className="rounded-full bg-[#DDE7D5] px-2.5 py-0.5 text-xs font-semibold text-[#102C24]">
+                      {systemStatus.supabase.connection_status}
+                    </span>
+                  </p>
+                  <p><strong>Database Dialect:</strong> {systemStatus.supabase.database_dialect}</p>
+                  <p><strong>Storage Backend:</strong> {systemStatus.supabase.storage_backend}</p>
+                  <p>
+                    <strong>Master Catalogue:</strong> {systemStatus.catalog.total_records} total (
+                    {systemStatus.catalog.verified_records} verified reference, {systemStatus.catalog.unverified_records} pending/unverified)
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-[#737D75]">Loading system status...</p>
+              )}
+            </div>
+
+            <div className="agri-card rounded-2xl p-6">
+              <h3 className="text-[17px] font-bold text-[#102C24]">ML Engine & Honest Evaluation</h3>
+              {mlEval ? (
+                <div className="mt-4 space-y-2 text-sm text-[#202923]">
+                  <p><strong>Model Version:</strong> {mlEval.model_version}</p>
+                  <p><strong>Algorithm:</strong> {mlEval.algorithm}</p>
+                  <p>
+                    <strong>Synthetic Demo Metrics:</strong> P@3={mlEval.synthetic_benchmark.metrics['precision@3']},
+                    R@3={mlEval.synthetic_benchmark.metrics['recall@3']}
+                  </p>
+                  <p className="text-xs text-amber-800">{mlEval.synthetic_benchmark.disclaimer}</p>
+                  <p>
+                    <strong>Real Telemetry:</strong> {mlEval.real_usage_telemetry.total_recommendation_queries} queries,{' '}
+                    {mlEval.real_usage_telemetry.total_feedback_records} feedback records ({mlEval.real_usage_telemetry.production_accuracy_status})
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-[#737D75]">Loading ML evaluation...</p>
+              )}
+            </div>
+          </div>
+
+          <div className="agri-card rounded-2xl p-6">
+            <h3 className="flex items-center gap-2 text-[17px] font-bold text-[#102C24]">
+              <Upload className="h-5 w-5 text-[#174B38]" />
+              CSV / JSON Catalogue Import (Preview, Commit & Rollback)
+            </h3>
+            <p className="mt-1 text-xs text-[#647067]">
+              Imported records are added to the reference catalogue only (pending review) and never automatically converted into rental listings.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <input
+                type="file"
+                accept=".csv,.json"
+                onChange={(e) => setImportFile(e.target.files?.[0] || null)}
+                className="text-sm text-[#202923]"
+              />
+              <button
+                type="button"
+                onClick={handleImportPreview}
+                disabled={!importFile}
+                className="rounded-xl border border-[#174B38] px-4 py-2 text-xs font-semibold text-[#174B38] hover:bg-[#EFF5EE] disabled:opacity-50"
+              >
+                Preview File
+              </button>
+              <button
+                type="button"
+                onClick={handleImportCommit}
+                disabled={!importFile}
+                className="btn-lime px-4 py-2 text-xs disabled:opacity-50"
+              >
+                Commit Import
+              </button>
+              {lastBatchId && (
+                <button
+                  type="button"
+                  onClick={handleImportRollback}
+                  className="rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                >
+                  Rollback {lastBatchId}
+                </button>
+              )}
+            </div>
+            {importPreview && (
+              <div className="mt-4 rounded-xl border border-[#DDE7D5] bg-[#FAFAF6] p-4 text-xs">
+                <p className="font-semibold text-[#102C24]">
+                  Total: {importPreview.total} | Ready: {importPreview.ready_to_import} | Duplicates: {importPreview.duplicates} | Errors: {importPreview.error_count}
+                </p>
+                {importPreview.errors?.length > 0 && (
+                  <ul className="mt-2 list-disc pl-5 text-red-700">
+                    {importPreview.errors.slice(0, 5).map((e) => (
+                      <li key={`${e.row}-${e.error}`}>Row {e.row} ({e.name}): {e.error}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </DashboardShell>

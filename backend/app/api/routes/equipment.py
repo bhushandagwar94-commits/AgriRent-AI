@@ -421,13 +421,23 @@ async def upload_equipment_image(
             detail=f"Image exceeds maximum size of {settings.MAX_UPLOAD_SIZE_MB} MB.",
         )
 
+    from app.services.supabase_service import upload_to_supabase_storage
+
+    remote_url = upload_to_supabase_storage(
+        content,
+        file.filename or f"upload{ext}",
+        file.content_type or "image/jpeg",
+    )
+    if remote_url:
+        return {"image_url": remote_url, "storage": "supabase"}
+
     upload_dir = Path(settings.UPLOAD_DIR)
     upload_dir.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}{ext}"
     dest = upload_dir / filename
     dest.write_bytes(content)
 
-    return {"image_url": f"/uploads/{filename}"}
+    return {"image_url": f"/uploads/{filename}", "storage": "local"}
 
 
 @router.post("", response_model=EquipmentOut, status_code=status.HTTP_201_CREATED)

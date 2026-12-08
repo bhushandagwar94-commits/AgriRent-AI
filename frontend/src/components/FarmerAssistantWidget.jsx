@@ -3,10 +3,17 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Bot,
+  Camera,
   ChevronUp,
+  Maximize2,
+  Mic,
+  MicOff,
+  Minimize2,
   Minus,
+  Scale,
   Send,
   Sparkles,
+  Tractor,
   Trash2,
   X,
   ArrowRight,
@@ -16,6 +23,7 @@ import {
 import api from '../services/api'
 import { useLanguage } from '../context/LanguageContext'
 import { formatINR } from '../utils/formatters'
+import { getSpeechLocale, isVoiceSearchSupported } from '../utils/voiceSupport'
 
 const WELCOME_BY_LANG = {
   en: 'Namaste! Welcome to AgriRent AI. How can I help you with your farming equipment needs today?',
@@ -65,9 +73,12 @@ export default function FarmerAssistantWidget() {
   const [chatLang, setChatLang] = useState(appLang || 'en')
   const [isOpen, setIsOpen] = useState(false)
   const [isMinimized, setIsMinimized] = useState(false)
+  const [isMaximized, setIsMaximized] = useState(false)
   const [showTooltip, setShowTooltip] = useState(false)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [isListening, setIsListening] = useState(false)
+  const [compareIds, setCompareIds] = useState([])
   const [context, setContext] = useState({})
   const [messages, setMessages] = useState([
     {
@@ -76,12 +87,15 @@ export default function FarmerAssistantWidget() {
       content: WELCOME_BY_LANG[appLang] || WELCOME_BY_LANG.en,
       time: nowTime(),
       results: [],
+      comparison: [],
       actions: [],
       followUps: [],
     },
   ])
 
   const endRef = useRef(null)
+  const fileInputRef = useRef(null)
+  const voiceSupported = isVoiceSearchSupported()
 
   useEffect(() => {
     setChatLang(appLang || 'en')
@@ -95,6 +109,7 @@ export default function FarmerAssistantWidget() {
 
   const handleClear = () => {
     setContext({})
+    setCompareIds([])
     setMessages([
       {
         id: `welcome-${Date.now()}`,
@@ -102,10 +117,89 @@ export default function FarmerAssistantWidget() {
         content: WELCOME_BY_LANG[chatLang] || WELCOME_BY_LANG.en,
         time: nowTime(),
         results: [],
+        comparison: [],
         actions: [],
         followUps: [],
       },
     ])
+  }
+
+  const toggleCompareId = (id) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id)
+      if (prev.length >= 3) return [...prev.slice(1), id]
+      return [...prev, id]
+    })
+  }
+
+  const handleVoiceInput = () => {
+    if (!voiceSupported || isListening) return
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SpeechRec) return
+    try {
+      const rec = new SpeechRec()
+      rec.lang = getSpeechLocale(chatLang)
+      rec.interimResults = false
+      rec.maxAlternatives = 1
+      setIsListening(true)
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || ''
+        if (transcript) setInput((prev) => (prev ? `${prev} ${transcript}` : transcript))
+      }
+      rec.onerror = () => setIsListening(false)
+      rec.onend = () => setIsListening(false)
+      rec.start()
+    } catch {
+      setIsListening(false)
+    }
+  }
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file || loading) return
+    const userMsg = {
+      id: `u-img-${Date.now()}`,
+      role: 'user',
+      content: `Uploaded image: ${file.name}`,
+      time: nowTime(),
+    }
+    setMessages((prev) => [...prev, userMsg])
+    setLoading(true)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const { data } = await api.post(`/api/assistant/identify-image?lang=${chatLang}`, fd)
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-img-${Date.now()}`,
+          role: 'assistant',
+          content: data.message,
+          time: nowTime(),
+          results: [],
+          comparison: [],
+          actions: [],
+          followUps: [],
+        },
+      ])
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err-img-${Date.now()}`,
+          role: 'assistant',
+          content: err.response?.data?.detail || 'Could not process the uploaded image.',
+          time: nowTime(),
+          results: [],
+          comparison: [],
+          actions: [],
+          followUps: [],
+        },
+      ])
+    } finally {
+      setLoading(false)
+    }
   }
 
   const sendMessage = async (textToSend) => {
@@ -132,6 +226,9 @@ export default function FarmerAssistantWidget() {
       })
 
       setContext(data.context || {})
+      if (data.lang && data.lang !== chatLang) {
+        setChatLang(data.lang)
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -140,6 +237,7 @@ export default function FarmerAssistantWidget() {
           content: data.reply,
           time: nowTime(),
           results: data.results || [],
+          comparison: data.comparison || [],
           actions: data.actions || [],
           followUps: data.follow_up_suggestions || [],
         },
@@ -186,8 +284,10 @@ export default function FarmerAssistantWidget() {
             aria-label="AgriRent Farmer Assistant"
             className={`mb-3 flex flex-col overflow-hidden rounded-[20px] border border-[#DDE7D5] bg-[#F5F3E9] shadow-2xl ${
               isMinimized
-                ? 'w-[calc(100vw-24px)] sm:w-[390px] h-auto'
-                : 'w-[calc(100vw-24px)] sm:w-[390px] h-[70vh] max-h-[600px] sm:h-[540px]'
+                ? 'w-[calc(100vw-24px)] sm:w-[380px] h-auto'
+                : isMaximized
+                  ? 'w-[calc(100vw-24px)] sm:w-[500px] h-[75dvh] max-h-[660px] sm:h-[620px]'
+                  : 'w-[calc(100vw-24px)] sm:w-[380px] h-[70dvh] max-h-[600px] sm:h-[540px]'
             }`}
           >
             {/* Header */}
@@ -241,6 +341,18 @@ export default function FarmerAssistantWidget() {
                     </button>
                   </>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMaximized((v) => !v)
+                    setIsMinimized(false)
+                  }}
+                  title={isMaximized ? 'Restore size' : 'Maximize chat'}
+                  aria-label={isMaximized ? 'Restore size' : 'Maximize chat'}
+                  className="hidden sm:inline-flex rounded-lg p-1.5 text-[#DDE7D5] transition hover:bg-white/10 hover:text-white"
+                >
+                  {isMaximized ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsMinimized((v) => !v)}
@@ -298,54 +410,140 @@ export default function FarmerAssistantWidget() {
                       {/* Equipment Results */}
                       {m.results && m.results.length > 0 && (
                         <div className="mt-2 w-full space-y-2">
-                          {m.results.map((item) => (
-                            <Link
-                              key={`${item.source}-${item.id}`}
-                              to={item.url}
-                              onClick={() => setIsMinimized(true)}
-                              className="block rounded-xl border border-[#DDE7D5] bg-white p-2.5 shadow-2xs transition hover:border-[#174B38]"
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                  <div className="truncate text-[13px] font-bold text-[#102C24]">
-                                    {item.name}
+                          {m.results.map((item) => {
+                            const isRental = item.source === 'rental'
+                            const isSelectedCompare = compareIds.includes(item.id)
+                            return (
+                              <div
+                                key={`${item.source}-${item.id}`}
+                                className="rounded-xl border border-[#DDE7D5] bg-white p-2.5 shadow-2xs transition hover:border-[#174B38]"
+                              >
+                                <div className="flex items-start gap-2.5">
+                                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#DDE7D5] bg-[#F5F3E9] flex items-center justify-center">
+                                    {item.image_url ? (
+                                      <img
+                                        src={item.image_url}
+                                        alt={item.name}
+                                        loading="lazy"
+                                        className="h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <Tractor className="h-5 w-5 text-[#174B38]" />
+                                    )}
                                   </div>
-                                  <div className="text-[11px] text-[#737D75]">
-                                    {item.category}
-                                    {item.source === 'catalog' ? ' • Catalogue' : ''}
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="min-w-0">
+                                        <div className="truncate text-[13px] font-bold text-[#102C24]">
+                                          {item.name}
+                                        </div>
+                                        <div className="text-[11px] text-[#737D75] truncate">
+                                          {item.specs || item.category}
+                                        </div>
+                                      </div>
+                                      {item.price_per_day != null ? (
+                                        <span className="shrink-0 text-[12.5px] font-extrabold text-[#174B38]">
+                                          {formatINR(item.price_per_day)}
+                                          <span className="text-[10px] font-normal text-[#737D75]">/{item.pricing_unit?.replace('per_', '') || 'day'}</span>
+                                        </span>
+                                      ) : (
+                                        <span className="shrink-0 rounded-full bg-[#F5F3E9] px-2 py-0.5 text-[10px] font-semibold text-[#647067]">
+                                          Reference
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[10.5px]">
+                                      {item.location && (
+                                        <span className="inline-flex items-center gap-1 text-[#737D75]">
+                                          <MapPin className="h-3 w-3 text-[#174B38]" />
+                                          {item.location}
+                                        </span>
+                                      )}
+                                      {item.match_score != null && (
+                                        <span className="rounded-full bg-[#B7E36A] px-2 py-0.5 font-bold text-[#102C24]">
+                                          {item.match_score}% Match
+                                        </span>
+                                      )}
+                                      {isRental && item.is_available && (
+                                        <span className="inline-flex items-center gap-0.5 font-semibold text-[#174B38]">
+                                          <CheckCircle2 className="h-3 w-3" /> Available
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
-                                {item.price_per_day != null && (
-                                  <span className="shrink-0 text-[13px] font-extrabold text-[#174B38]">
-                                    {formatINR(item.price_per_day)}
-                                  </span>
+                                {item.reason && (
+                                  <p className="mt-1.5 text-[11px] text-[#647067] line-clamp-2">
+                                    {item.reason}
+                                  </p>
                                 )}
+                                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                  <Link
+                                    to={item.url}
+                                    onClick={() => setIsMinimized(true)}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-[#102C24] px-2.5 py-1 text-[11px] font-semibold text-[#B7E36A] hover:bg-[#174B38]"
+                                  >
+                                    View Details
+                                  </Link>
+                                  {isRental && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleCompareId(item.id)}
+                                        className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                                          isSelectedCompare
+                                            ? 'border-[#174B38] bg-[#DDE7D5] text-[#102C24]'
+                                            : 'border-[#DDE7D5] bg-white text-[#174B38] hover:bg-[#F5F3E9]'
+                                        }`}
+                                      >
+                                        {isSelectedCompare ? '✓ Compare' : '+ Compare'}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => sendMessage(`Calculate rental cost for #${item.id} for 3 days`)}
+                                        className="rounded-lg border border-[#DDE7D5] bg-white px-2 py-1 text-[11px] font-semibold text-[#202923] hover:bg-[#F5F3E9]"
+                                      >
+                                        Calc 3d
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => sendMessage(`Book #${item.id}`)}
+                                        className="rounded-lg bg-[#B7E36A] px-2.5 py-1 text-[11px] font-bold text-[#102C24] hover:bg-[#C6EC82]"
+                                      >
+                                        Book
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
                               </div>
-                              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                                {item.location && (
-                                  <span className="inline-flex items-center gap-1 text-[#737D75]">
-                                    <MapPin className="h-3 w-3 text-[#174B38]" />
-                                    {item.location}
-                                  </span>
-                                )}
-                                {item.match_score != null && (
-                                  <span className="rounded-full bg-[#B7E36A] px-2 py-0.5 font-bold text-[#102C24]">
-                                    {item.match_score}% Match
-                                  </span>
-                                )}
-                                {item.is_available && (
-                                  <span className="inline-flex items-center gap-0.5 font-semibold text-[#174B38]">
-                                    <CheckCircle2 className="h-3 w-3" /> Available
-                                  </span>
-                                )}
-                              </div>
-                              {item.reason && (
-                                <p className="mt-1 text-[11px] text-[#737D75] line-clamp-1">
-                                  {item.reason}
-                                </p>
-                              )}
-                            </Link>
-                          ))}
+                            )
+                          })}
+                        </div>
+                      )}
+
+                      {/* Comparison Table */}
+                      {m.comparison && m.comparison.length > 0 && (
+                        <div className="mt-2 w-full overflow-x-auto rounded-xl border border-[#DDE7D5] bg-white p-2 text-[11px]">
+                          <table className="w-full text-left">
+                            <thead className="border-b border-[#DDE7D5] text-[#647067]">
+                              <tr>
+                                <th className="py-1 pr-2">Equipment</th>
+                                <th className="py-1 pr-2">Capacity/HP</th>
+                                <th className="py-1 pr-2">Rate</th>
+                                <th className="py-1">Status</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#EFF5EE]">
+                              {m.comparison.map((row) => (
+                                <tr key={row.id}>
+                                  <td className="py-1.5 pr-2 font-semibold text-[#102C24]">{row.name}</td>
+                                  <td className="py-1.5 pr-2 text-[#647067]">{row.hp_or_capacity}</td>
+                                  <td className="py-1.5 pr-2 font-bold text-[#174B38]">{formatINR(row.price_per_day)}</td>
+                                  <td className="py-1.5">{row.available ? 'Available' : 'Unavailable'}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
                         </div>
                       )}
 
@@ -397,27 +595,85 @@ export default function FarmerAssistantWidget() {
                   <div ref={endRef} />
                 </div>
 
+                {compareIds.length >= 2 && (
+                  <div className="flex shrink-0 items-center justify-between border-t border-[#DDE7D5] bg-[#DDE7D5]/60 px-3 py-1.5 text-xs">
+                    <span className="font-semibold text-[#102C24]">
+                      {compareIds.length} listings selected
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sendMessage(`Compare ${compareIds.map((id) => `#${id}`).join(' ')}`)
+                          setCompareIds([])
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#174B38] px-2.5 py-1 font-semibold text-white hover:bg-[#102C24]"
+                      >
+                        <Scale className="h-3.5 w-3.5" /> Compare Now
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCompareIds([])}
+                        className="text-[#647067] hover:text-[#102C24]"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* Input bar */}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
                     sendMessage(input)
                   }}
-                  className="flex shrink-0 items-center gap-2 border-t border-[#DDE7D5] bg-white p-2.5"
+                  className="flex shrink-0 items-center gap-1.5 border-t border-[#DDE7D5] bg-white p-2.5"
                 >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Upload equipment photo"
+                    aria-label="Upload equipment photo"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] text-[#174B38] hover:bg-[#DDE7D5]"
+                  >
+                    <Camera className="h-4 w-4" />
+                  </button>
+                  {voiceSupported && (
+                    <button
+                      type="button"
+                      onClick={handleVoiceInput}
+                      title={isListening ? 'Listening...' : 'Voice input'}
+                      aria-label="Voice input"
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
+                        isListening
+                          ? 'border-red-400 bg-red-50 text-red-600'
+                          : 'border-[#DDE7D5] bg-[#F5F3E9] text-[#174B38] hover:bg-[#DDE7D5]'
+                      }`}
+                    >
+                      {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                    </button>
+                  )}
                   <input
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder={PLACEHOLDER_BY_LANG[chatLang] || PLACEHOLDER_BY_LANG.en}
                     aria-label="Message AgriRent Farmer Assistant"
-                    className="flex-1 rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] px-3 py-2 text-[14px] text-[#202923] focus:border-[#174B38] focus:bg-white focus:outline-none"
+                    className="min-w-0 flex-1 rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] px-3 py-2 text-[14px] text-[#202923] focus:border-[#174B38] focus:bg-white focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={loading || !input.trim()}
                     aria-label="Send message"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B7E36A] text-[#102C24] transition hover:bg-[#C6EC82] disabled:opacity-45"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#B7E36A] text-[#102C24] transition hover:bg-[#C6EC82] disabled:opacity-45"
                   >
                     <Send className="h-4 w-4" />
                   </button>

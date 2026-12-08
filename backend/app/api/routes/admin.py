@@ -1,9 +1,12 @@
 """Administrator management and platform statistics routes."""
 
+import csv
+import io
 import json
+import uuid
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
@@ -16,7 +19,9 @@ from app.models.models import (
     EquipmentCatalogItem,
     EquipmentCategory,
     EquipmentImageMap,
+    EquipmentMaster,
     EquipmentSubcategory,
+    EquipmentVariant,
     Review,
     User,
 )
@@ -445,4 +450,298 @@ def admin_commit_catalog_import(payload: AdminCatalogImportPayload, db: Session 
             skipped += 1
     db.commit()
     return {"inserted": inserted, "skipped_duplicates": skipped}
+
+
+class AdminCategoryCreate(BaseModel):
+    name: str
+    name_hi: str
+    name_mr: str
+    slug: str | None = None
+
+
+class AdminSubcategoryCreate(BaseModel):
+    category_id: int
+    name: str
+    name_hi: str
+    name_mr: str
+
+
+@router.get("/system-status")
+def get_admin_system_status(db: Session = Depends(get_db)):
+    """Return honest Supabase, PostgreSQL/SQLite, and catalogue verification status."""
+    from app.services.supabase_service import get_supabase_status
+
+    total_cat = db.query(func.count(EquipmentCatalogItem.id)).scalar() or 0
+    verified_cat = (
+        db.query(func.count(EquipmentCatalogItem.id))
+        .filter(
+            EquipmentCatalogItem.verification_status.in_(
+                ["verified_reference", "manufacturer_verified"]
+            )
+        )
+        .scalar()
+        or 0
+    )
+    return {
+        "supabase": get_supabase_status(db),
+        "catalog": {
+            "total_records": total_cat,
+            "verified_records": verified_cat,
+            "unverified_records": total_cat - verified_cat,
+        },
+    }
+
+
+@router.post("/catalog/categories", status_code=status.HTTP_201_CREATED)
+def admin_create_category(payload: AdminCategoryCreate, db: Session = Depends(get_db)):
+    """Create a new standardized equipment category (prevents duplicates)."""
+    existing = db.query(EquipmentCategory).filter(EquipmentCategory.name.ilike(payload.name.strip())).first()
+    if existing:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Category already exists.")
+    slug = (payload.slug or payload.name.strip().lower().replace(" ", "-")).strip()
+    cat = EquipmentCategory(
+        name=payload.name.strip(),
+        name_hi=payload.name_hi.strip(),
+        name_mr=payload.name_mr.strip(),
+        slug=slug,
+    )
+    db.add(cat)
+    db.commit()
+    db.refresh(cat)
+    return {"id": cat.id, "name": cat.name, "slug": cat.slug}
+
+
+@router.post("/catalog/subcategories", status_code=status.HTTP_201_CREATED)
+def admin_create_subcategory(payload: AdminSubcategoryCreate, db: Session = Depends(get_db)):
+    """Create a new subcategory under an existing category (prevents duplicates)."""
+    cat = db.query(EquipmentCategory).filter(EquipmentCategory.id == payload.category_id).first()
+    if not cat:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Parent category not found.")
+    existing = (
+        db.query(EquipmentSubcategory)
+        .filter(
+            EquipmentSubcategory.category_id == payload.category_id,
+            EquipmentSubcategory.name.ilike(payload.name.strip()),
+        )
+        .first()
+    )
+    if existing:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Subcategory already exists.")
+    sub = EquipmentSubcategory(
+        category_id=payload.category_id,
+        name=payload.name.strip(),
+        name_hi=payload.name_hi.strip(),
+        name_mr=payload.name_mr.strip(),
+    )
+    db.add(sub)
+    db.commit()
+    db.refresh(sub)
+    return {"id": sub.id, "category_id": sub.category_id, "name": sub.name}
+
+
+def _parse_import_file(file: UploadFile, content: bytes) -> tuple[list[dict], list[str]]:
+    """Parse CSV or JSON upload into row dicts with validation errors."""
+    filename = (file.filename or "").lower()
+    errors: list[str] = []
+    rows: list[dict] = []
+    text_content = content.decode("utf-8-sig", errors="replace")
+
+    if filename.endswith(".json"):
+        try:
+            parsed = json.loads(text_content)
+            if isinstance(parsed, dict) and isinstance(parsed.get("items"), list):
+                rows = parsed["items"]
+            elif isinstance(parsed, list):
+                rows = parsed
+            else:
+                errors.append("JSON must be an array of objects or {'items': [...]}.")
+        except json.JSONDecodeError as exc:
+            errors.append(f"Invalid JSON syntax: {exc}")
+    elif filename.endswith(".csv"):
+        reader = csv.DictReader(io.StringIO(text_content))
+        rows = [dict(r) for r in reader]
+    else:
+        errors.append("Unsupported file type. Upload .csv or .json.")
+
+    return rows, errors
+
+
+def _validate_import_rows(rows: list[dict], db: Session) -> dict:
+    existing = {
+        (r[0].strip().lower(), r[1].strip().lower(), r[2].strip().lower())
+        for r in db.query(
+            EquipmentCatalogItem.name,
+            EquipmentCatalogItem.brand,
+            EquipmentCatalogItem.model_variant,
+        ).all()
+    }
+    seen_in_file: set[tuple[str, str, str]] = set()
+    valid_items: list[AdminCatalogItemCreate] = []
+    preview_rows: list[dict] = []
+    row_errors: list[dict] = []
+    dup_count = 0
+
+    for idx, raw in enumerate(rows, start=1):
+        name = str(raw.get("name") or "").strip()
+        brand = str(raw.get("brand") or "").strip()
+        model_variant = str(raw.get("model_variant") or "").strip()
+        category = str(raw.get("category") or "").strip()
+        subcategory = str(raw.get("subcategory") or "").strip()
+        source = str(raw.get("source_attribution") or "").strip()
+
+        missing = [
+            f
+            for f, v in [
+                ("name", name),
+                ("brand", brand),
+                ("model_variant", model_variant),
+                ("category", category),
+                ("subcategory", subcategory),
+                ("source_attribution", source),
+            ]
+            if not v
+        ]
+        if missing:
+            row_errors.append({"row": idx, "name": name or "(missing)", "error": f"Missing required fields: {', '.join(missing)}"})
+            continue
+
+        key = (name.lower(), brand.lower(), model_variant.lower())
+        if key in existing or key in seen_in_file:
+            dup_count += 1
+            preview_rows.append({"row": idx, "name": name, "brand": brand, "model_variant": model_variant, "status": "duplicate"})
+            continue
+
+        seen_in_file.add(key)
+        item_obj = AdminCatalogItemCreate(
+            category=category,
+            subcategory=subcategory,
+            name=name,
+            name_hi=str(raw.get("name_hi") or name).strip(),
+            name_mr=str(raw.get("name_mr") or name).strip(),
+            product_type=str(raw.get("product_type") or subcategory).strip(),
+            brand=brand,
+            model_variant=model_variant,
+            power_rating=raw.get("power_rating") or None,
+            hp_numeric=float(raw["hp_numeric"]) if raw.get("hp_numeric") not in (None, "") else None,
+            engine_type=raw.get("engine_type") or None,
+            fuel_type=raw.get("fuel_type") or None,
+            capacity=raw.get("capacity") or None,
+            size_spec=raw.get("size_spec") or None,
+            farming_purpose=str(raw.get("farming_purpose") or f"{name} agricultural reference equipment").strip(),
+            supported_crops=str(raw.get("supported_crops") or "Wheat, Paddy, Cotton, Soybean").strip(),
+            suitable_activities=str(raw.get("suitable_activities") or "Farming Operations").strip(),
+            source_attribution=source,
+            reference_price_inr=float(raw["reference_price_inr"]) if raw.get("reference_price_inr") not in (None, "") else None,
+            stock_status=str(raw.get("stock_status") or "available_reference").strip(),
+            image_path=raw.get("image_path") or None,
+        )
+        valid_items.append(item_obj)
+        preview_rows.append({"row": idx, "name": name, "brand": brand, "model_variant": model_variant, "status": "ready_to_import"})
+
+    return {
+        "total": len(rows),
+        "ready_to_import": len(valid_items),
+        "duplicates": dup_count,
+        "error_count": len(row_errors),
+        "errors": row_errors[:50],
+        "preview_rows": preview_rows[:50],
+        "_valid_items": valid_items,
+    }
+
+
+@router.post("/catalog/import-file-preview")
+async def admin_preview_catalog_file(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    """Preview and validate a CSV or JSON catalogue file before committing."""
+    content = await file.read()
+    rows, parse_errors = _parse_import_file(file, content)
+    if parse_errors:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="; ".join(parse_errors))
+    result = _validate_import_rows(rows, db)
+    result.pop("_valid_items", None)
+    return result
+
+
+@router.post("/catalog/import-file-commit")
+async def admin_commit_catalog_file(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    """Commit validated CSV/JSON reference catalogue items with a rollback batch ID.
+
+    Never automatically converts reference catalogue entries into owner rental listings.
+    """
+    content = await file.read()
+    rows, parse_errors = _parse_import_file(file, content)
+    if parse_errors:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="; ".join(parse_errors))
+    validated = _validate_import_rows(rows, db)
+    valid_items: list[AdminCatalogItemCreate] = validated["_valid_items"]
+    batch_id = f"batch-{uuid.uuid4().hex[:12]}"
+
+    inserted = 0
+    for item_payload in valid_items:
+        cat_item, created = _upsert_catalog_item(db, item_payload)
+        if created:
+            # Mark as pending_review unless explicitly verified
+            cat_item.verification_status = "pending_review"
+            master = EquipmentMaster(
+                standard_code=f"IMP-{batch_id}-{inserted + 1}",
+                category_id=cat_item.category_id,
+                subcategory_id=cat_item.subcategory_id,
+                name=cat_item.name,
+                name_hi=cat_item.name_hi,
+                name_mr=cat_item.name_mr,
+                product_type=cat_item.product_type,
+                farming_purpose=cat_item.farming_purpose,
+                applicable_activities=cat_item.suitable_activities,
+                relevant_crops=cat_item.supported_crops,
+                verification_status="pending_review",
+                import_batch_id=batch_id,
+            )
+            db.add(master)
+            db.flush()
+            db.add(
+                EquipmentVariant(
+                    master_id=master.id,
+                    brand=cat_item.brand,
+                    model_variant=cat_item.model_variant,
+                    power_rating=cat_item.power_rating,
+                    hp_numeric=cat_item.hp_numeric,
+                    engine_type=cat_item.engine_type,
+                    fuel_type=cat_item.fuel_type,
+                    capacity=cat_item.capacity,
+                    size_spec=cat_item.size_spec,
+                    reference_price_inr=cat_item.reference_price_inr,
+                    stock_status=cat_item.stock_status,
+                    verification_status="pending_review",
+                )
+            )
+            inserted += 1
+
+    db.commit()
+    return {
+        "batch_id": batch_id,
+        "inserted": inserted,
+        "duplicates_skipped": validated["duplicates"],
+        "error_count": validated["error_count"],
+        "errors": validated["errors"],
+    }
+
+
+@router.post("/catalog/import-rollback/{batch_id}")
+def admin_rollback_import_batch(batch_id: str, db: Session = Depends(get_db)):
+    """Safely roll back a previously committed CSV/JSON import batch."""
+    masters = db.query(EquipmentMaster).filter(EquipmentMaster.import_batch_id == batch_id).all()
+    if not masters:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Import batch not found.")
+    deleted_count = 0
+    for m in masters:
+        cat_match = (
+            db.query(EquipmentCatalogItem)
+            .filter(EquipmentCatalogItem.name == m.name)
+            .first()
+        )
+        if cat_match:
+            db.delete(cat_match)
+        db.delete(m)
+        deleted_count += 1
+    db.commit()
+    return {"batch_id": batch_id, "rolled_back_records": deleted_count}
 

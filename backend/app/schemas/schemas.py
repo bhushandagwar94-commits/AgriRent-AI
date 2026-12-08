@@ -234,6 +234,11 @@ class RecommendationRequest(BaseModel):
     land_unit: Literal["acres", "hectares"] = "acres"
     farming_activity: str = Field(..., min_length=2, max_length=80)
     max_daily_budget: float = Field(..., gt=0)
+    equipment_category: Optional[str] = Field(None, max_length=80)
+    soil_type: Optional[str] = Field(None, max_length=80)
+    rental_days: int = Field(1, ge=1, le=365)
+    min_hp: Optional[float] = Field(None, ge=0)
+    strict_location: bool = False
     village: Optional[str] = Field(None, max_length=100)
     district: Optional[str] = Field(None, max_length=100)
     state: Optional[str] = Field(None, max_length=100)
@@ -258,10 +263,26 @@ class RecommendedEquipmentOut(BaseModel):
 
 
 class RecommendationResponse(BaseModel):
+    recommendation_id: Optional[int] = None
+    model_version: str = "v2.0-hybrid-cosine"
     total_evaluated: int
     total_eligible: int
     recommendations: list[RecommendedEquipmentOut]
     message: str
+
+
+class RecommendationFeedbackCreate(BaseModel):
+    recommendation_id: Optional[int] = None
+    equipment_id: int
+    feedback_type: Literal["helpful", "not_helpful", "booked", "saved", "clicked"]
+    rating: Optional[int] = Field(None, ge=1, le=5)
+    comment: Optional[str] = Field(None, max_length=500)
+
+
+class EquipmentInteractionCreate(BaseModel):
+    equipment_id: int
+    interaction_type: Literal["view", "click", "save", "recommend_impression", "booking_request"]
+    metadata_json: Optional[str] = None
 
 
 # --- Booking Schemas ---

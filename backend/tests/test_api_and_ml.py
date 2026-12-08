@@ -316,3 +316,255 @@ def test_ml_filtering_budget_capacity_availability():
     )
     assert out_empty["total_eligible"] == 0
     assert out_empty["results"] == []
+
+
+def test_hybrid_ml_and_catalog_import_workflow(async_db_override):
+    from fastapi.testclient import TestClient
+    from app.database.seed_reference_data import seed_reference_tables
+
+    client = TestClient(app)
+    if True:
+        # Login as seeded admin
+        login_res = client.post(
+            "/api/auth/login",
+            json={"email": "admin@test.com", "password": "Admin@123"},
+        )
+        assert login_res.status_code == 200
+        admin_token = login_res.json()["access_token"]
+
+        # Seed reference tables via get_db override
+        gen = app.dependency_overrides[get_db]()
+        db = next(gen)
+        try:
+            seed_reference_tables(db)
+        finally:
+            try:
+                next(gen)
+            except StopIteration:
+                pass
+
+        # Check 28 states + 8 UTs = 36 locations
+        loc_res = client.get("/api/catalog/locations")
+        assert loc_res.status_code == 200
+        assert loc_res.json()["total_states_and_uts"] == 36
+
+        # Check system status endpoint
+        sys_res = client.get("/api/admin/system-status", headers=_auth_header(admin_token))
+        assert sys_res.status_code == 200
+        assert sys_res.json()["supabase"]["database_dialect"] == "sqlite"
+
+        # Check ML evaluation endpoint
+        eval_res = client.get("/api/recommendations/evaluation")
+        assert eval_res.status_code == 200
+        assert "synthetic_benchmark" in eval_res.json()
+        assert eval_res.json()["real_usage_telemetry"]["production_accuracy_status"] == "insufficient_real_labels"
+
+        # Test CSV import preview -> commit -> rollback (must NOT create rental listings)
+        csv_data = (
+            "name,brand,model_variant,category,subcategory,source_attribution,hp_numeric\n"
+            "Test Electric Pump 2HP,Kirloskar,KP-200,Water Pumps,Electric Water Pumps,Kirloskar Tech Manual,2.0\n"
+        ).encode("utf-8")
+        prev_res = client.post(
+            "/api/admin/catalog/import-file-preview",
+            files={"file": ("test.csv", csv_data, "text/csv")},
+            headers=_auth_header(admin_token),
+        )
+        assert prev_res.status_code == 200
+        assert prev_res.json()["ready_to_import"] == 1
+
+        commit_res = client.post(
+            "/api/admin/catalog/import-file-commit",
+            files={"file": ("test.csv", csv_data, "text/csv")},
+            headers=_auth_header(admin_token),
+        )
+        assert commit_res.status_code == 200
+        batch_id = commit_res.json()["batch_id"]
+        assert commit_res.json()["inserted"] == 1
+
+        # Verify no rental listing was created from catalogue import
+        eq_res = client.get("/api/equipment")
+        assert eq_res.status_code == 200
+        assert eq_res.json()["total"] == 0
+
+        # Rollback batch
+        rb_res = client.post(
+            f"/api/admin/catalog/import-rollback/{batch_id}",
+            headers=_auth_header(admin_token),
+        )
+        assert rb_res.status_code == 200
+        assert rb_res.json()["rolled_back_records"] == 1
+
+
+def test_chatbot_assistant_and_booking(async_db_override):
+    from fastapi.testclient import TestClient
+
+    client = TestClient(app)
+
+    # Register owner + create 2 equipment listings, and register farmer
+    owner_res = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Ramesh Owner",
+            "email": "ramesh@test.com",
+            "password": "Password123",
+            "role": "owner",
+            "district": "Wardha",
+            "state": "Maharashtra",
+        },
+    )
+    assert owner_res.status_code == 201
+    owner_token = owner_res.json()["access_token"]
+
+    farmer_res = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Kiran Farmer",
+            "email": "kiran@test.com",
+            "password": "Password123",
+            "role": "farmer",
+            "district": "Wardha",
+            "state": "Maharashtra",
+            "farm_size_acres": 3.0,
+        },
+    )
+    assert farmer_res.status_code == 201
+    farmer_token = farmer_res.json()["access_token"]
+
+    eq1 = client.post(
+        "/api/equipment",
+        json={
+            "name": "Kirloskar 3 HP Water Pump",
+            "category_group": "Irrigation",
+            "category": "Water Pump",
+            "description": "3 HP electric water pump for open well irrigation.",
+            "rental_price_per_day": 450,
+            "min_land_size": 0.5,
+            "max_land_capacity": 5.0,
+            "horsepower": 3,
+            "village": "Seloo",
+            "district": "Wardha",
+            "state": "Maharashtra",
+            "is_available": True,
+            "supported_crops": ["Cotton", "Soybean"],
+            "supported_activities": ["Irrigation"],
+        },
+        headers=_auth_header(owner_token),
+    )
+    assert eq1.status_code == 201
+    eq1_id = eq1.json()["id"]
+
+    eq2 = client.post(
+        "/api/equipment",
+        json={
+            "name": "Jain 5 HP Submersible Pump",
+            "category_group": "Irrigation",
+            "category": "Water Pump",
+            "description": "5 HP submersible pump for borewell and large farms.",
+            "rental_price_per_day": 700,
+            "min_land_size": 1.0,
+            "max_land_capacity": 8.0,
+            "horsepower": 5,
+            "village": "Hinganghat",
+            "district": "Wardha",
+            "state": "Maharashtra",
+            "is_available": True,
+            "supported_crops": ["Cotton", "Wheat"],
+            "supported_activities": ["Irrigation"],
+        },
+        headers=_auth_header(owner_token),
+    )
+    assert eq2.status_code == 201
+    eq2_id = eq2.json()["id"]
+
+    # 1. Contextual multi-turn water pump flow
+    r1 = client.post("/api/assistant/chat", json={"message": "I need a water pump", "lang": "en"})
+    assert r1.status_code == 200
+    assert "acres" in r1.json()["reply"].lower()
+    ctx = r1.json()["context"]
+
+    r2 = client.post("/api/assistant/chat", json={"message": "2 acres", "lang": "en", "context": ctx})
+    assert r2.status_code == 200
+    assert "borewell" in r2.json()["reply"].lower()
+    ctx = r2.json()["context"]
+
+    r3 = client.post("/api/assistant/chat", json={"message": "well", "lang": "en", "context": ctx})
+    assert r3.status_code == 200
+    assert "budget" in r3.json()["reply"].lower()
+    ctx = r3.json()["context"]
+
+    r4 = client.post("/api/assistant/chat", json={"message": "500", "lang": "en", "context": ctx})
+    assert r4.status_code == 200
+    assert len(r4.json()["results"]) >= 1
+
+    # 2. Hindi & Marathi multilingual detection
+    r_hi = client.post("/api/assistant/chat", json={"message": "कपास के लिए सिंचाई पंप दिखाइए", "lang": "en"})
+    assert r_hi.status_code == 200
+    assert r_hi.json()["lang"] == "hi"
+
+    r_mr = client.post("/api/assistant/chat", json={"message": "मला फवारणी यंत्र हवे आहे", "lang": "en"})
+    assert r_mr.status_code == 200
+    assert r_mr.json()["lang"] == "mr"
+
+    # 3. Price calculation & comparison
+    r_calc = client.post(
+        "/api/assistant/chat",
+        json={"message": f"Calculate rental cost for #{eq1_id} for 4 days", "lang": "en"},
+    )
+    assert r_calc.status_code == 200
+    assert "1,800" in r_calc.json()["reply"]
+
+    r_cmp = client.post(
+        "/api/assistant/chat",
+        json={"message": f"Compare #{eq1_id} and #{eq2_id}", "lang": "en"},
+    )
+    assert r_cmp.status_code == 200
+    assert len(r_cmp.json()["comparison"]) == 2
+
+    # 4. Unauthorized booking rejected politely
+    r_unauth = client.post("/api/assistant/chat", json={"message": f"Book #{eq1_id}", "lang": "en"})
+    assert r_unauth.status_code == 200
+    assert "log in" in r_unauth.json()["reply"].lower()
+
+    # 5. Authenticated farmer booking flow + status check
+    b1 = client.post(
+        "/api/assistant/chat",
+        json={"message": f"Book #{eq1_id}", "lang": "en"},
+        headers=_auth_header(farmer_token),
+    )
+    assert b1.status_code == 200
+    b_ctx = b1.json()["context"]
+
+    start_d = (date.today() + timedelta(days=3)).isoformat()
+    end_d = (date.today() + timedelta(days=4)).isoformat()
+    b2 = client.post(
+        "/api/assistant/chat",
+        json={"message": f"{start_d} to {end_d}", "lang": "en", "context": b_ctx},
+        headers=_auth_header(farmer_token),
+    )
+    assert b2.status_code == 200
+    assert "confirm booking" in b2.json()["reply"].lower()
+    b_ctx = b2.json()["context"]
+
+    b3 = client.post(
+        "/api/assistant/chat",
+        json={"message": "Confirm Booking", "lang": "en", "context": b_ctx},
+        headers=_auth_header(farmer_token),
+    )
+    assert b3.status_code == 200
+    assert "pending" in b3.json()["reply"].lower()
+
+    b_status = client.post(
+        "/api/assistant/chat",
+        json={"message": "my bookings", "lang": "en"},
+        headers=_auth_header(farmer_token),
+    )
+    assert b_status.status_code == 200
+    assert "Booking #" in b_status.json()["reply"]
+
+    # 6. Image upload honest limitation check
+    img_res = client.post(
+        "/api/assistant/identify-image?lang=en",
+        files={"file": ("pump.jpg", b"fakejpegbytes", "image/jpeg")},
+    )
+    assert img_res.status_code == 200
+    assert img_res.json()["recognized"] is False

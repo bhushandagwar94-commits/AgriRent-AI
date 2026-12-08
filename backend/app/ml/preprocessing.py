@@ -29,12 +29,17 @@ def clean_equipment_dataframe(records: list[dict[str, Any]]) -> pd.DataFrame:
     df["rental_price_per_day"] = pd.to_numeric(df["rental_price_per_day"], errors="coerce")
     df["min_land_size"] = pd.to_numeric(df.get("min_land_size", 0.5), errors="coerce").fillna(0.5)
     df["max_land_capacity"] = pd.to_numeric(df["max_land_capacity"], errors="coerce")
+    if "horsepower" in df.columns:
+        df["horsepower"] = pd.to_numeric(df["horsepower"], errors="coerce").fillna(0.0)
+    else:
+        df["horsepower"] = 0.0
 
     df = df.dropna(subset=["rental_price_per_day", "max_land_capacity"])
     df = df[(df["rental_price_per_day"] > 0) & (df["max_land_capacity"] > 0)].copy()
 
     # Fill missing categorical/text fields safely
     df["category"] = df["category"].fillna("General").astype(str).str.strip()
+    df["category_group"] = df.get("category_group", pd.Series(["General"] * len(df))).fillna("General").astype(str).str.strip()
     df["district"] = df["district"].fillna("").astype(str).str.strip()
     df["state"] = df["state"].fillna("").astype(str).str.strip()
     df["supported_crops"] = df["supported_crops"].apply(
@@ -64,6 +69,7 @@ class EquipmentFeaturePreprocessor:
         target_activity: str,
         target_district: str | None = None,
         target_state: str | None = None,
+        target_soil: str | None = None,
     ) -> np.ndarray:
         """Fit encoders/scalers on eligible equipment and return feature matrix."""
         if df.empty:
@@ -72,9 +78,9 @@ class EquipmentFeaturePreprocessor:
         # Categorical: equipment category via OneHotEncoder
         cat_encoded = self.category_encoder.fit_transform(df[["category"]])
 
-        # Numerical: land capacity and rental price via MinMaxScaler
+        # Numerical: land capacity, rental price, and horsepower via MinMaxScaler
         num_scaled = self.numeric_scaler.fit_transform(
-            df[["max_land_capacity", "rental_price_per_day"]]
+            df[["max_land_capacity", "rental_price_per_day", "horsepower"]]
         )
 
         # Compatibility & location indicator features
@@ -119,6 +125,28 @@ class EquipmentFeaturePreprocessor:
             dtype=float,
         ).reshape(-1, 1)
 
+        soil_lower = (target_soil or "").strip().lower()
+        soil_match = np.array(
+            [
+                1.0
+                if (
+                    not soil_lower
+                    or soil_lower == "all"
+                    or (
+                        "black" in soil_lower
+                        and any(k in cat.lower() for k in ("tractor", "plough", "rotavator", "cultivator", "subsoiler", "land"))
+                    )
+                    or (
+                        ("sandy" in soil_lower or "loam" in soil_lower)
+                        and any(k in cat.lower() for k in ("tiller", "seed", "drip", "sprinkler", "sprayer", "weeder", "pump"))
+                    )
+                )
+                else 0.4
+                for cat in df["category"]
+            ],
+            dtype=float,
+        ).reshape(-1, 1)
+
         # Weight compatibility and regional features so domain + geography fit
         # contribute meaningfully alongside category, capacity, and price
         self._is_fitted = True
@@ -126,6 +154,7 @@ class EquipmentFeaturePreprocessor:
             [
                 crop_match * 1.5,
                 activity_match * 1.5,
+                soil_match * 0.5,
                 state_match * 0.65,
                 district_match * 0.95,
                 cat_encoded,
@@ -140,6 +169,8 @@ class EquipmentFeaturePreprocessor:
         max_daily_budget: float,
         target_district: str | None = None,
         target_state: str | None = None,
+        target_soil: str | None = None,
+        preferred_hp: float | None = None,
     ) -> np.ndarray:
         """Transform farmer requirements into the same feature space as equipment."""
         if not self._is_fitted:
@@ -150,12 +181,14 @@ class EquipmentFeaturePreprocessor:
         cat_cols = self.category_encoder.transform(df_eligible[["category"]])
         ideal_cat = np.mean(cat_cols, axis=0, keepdims=True)
 
-        # Ideal numerical target: requested land size & budget-friendly price
+        median_hp = float(df_eligible["horsepower"].median()) if "horsepower" in df_eligible.columns else 0.0
+        # Ideal numerical target: requested land size, budget-friendly price, and target HP
         query_num = pd.DataFrame(
             [
                 {
                     "max_land_capacity": float(land_size_acres),
                     "rental_price_per_day": float(max_daily_budget) * 0.75,
+                    "horsepower": float(preferred_hp) if preferred_hp is not None else median_hp,
                 }
             ]
         )
@@ -164,6 +197,7 @@ class EquipmentFeaturePreprocessor:
 
         ideal_crop = np.array([[1.5]])
         ideal_activity = np.array([[1.5]])
+        ideal_soil = np.array([[0.5 if (target_soil or "").strip() else 0.25]])
         ideal_state = np.array([[0.65 if (target_state or "").strip() else 0.0]])
         ideal_district = np.array([[0.95 if (target_district or "").strip() else 0.0]])
 
@@ -171,6 +205,7 @@ class EquipmentFeaturePreprocessor:
             [
                 ideal_crop,
                 ideal_activity,
+                ideal_soil,
                 ideal_state,
                 ideal_district,
                 ideal_cat,

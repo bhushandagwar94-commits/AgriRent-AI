@@ -383,3 +383,333 @@ class EquipmentImageMap(Base):
     product: Mapped["EquipmentCatalogItem"] = relationship(back_populates="image_mappings")
 
 
+# ============================================================================
+# Extended Normalized Models (Supabase PostgreSQL + SQLite Compatible)
+# ============================================================================
+
+class AdminProfile(Base):
+    __tablename__ = "admin_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
+    department: Mapped[str] = mapped_column(String(120), default="Platform Operations", nullable=False)
+    designation: Mapped[str] = mapped_column(String(120), default="Catalogue & Marketplace Admin", nullable=False)
+    can_manage_catalog: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    can_manage_users: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class State(Base):
+    __tablename__ = "states"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False, index=True)
+    code: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    is_union_territory: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class District(Base):
+    __tablename__ = "districts"
+    __table_args__ = (UniqueConstraint("state_id", "name", name="uq_state_district"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    state_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("states.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class Taluka(Base):
+    __tablename__ = "talukas"
+    __table_args__ = (UniqueConstraint("district_id", "name", name="uq_district_taluka"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    district_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("districts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class Village(Base):
+    __tablename__ = "villages"
+    __table_args__ = (UniqueConstraint("taluka_id", "name", name="uq_taluka_village"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    taluka_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("talukas.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    pin_code: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class Location(Base):
+    __tablename__ = "locations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    state_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("states.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    district_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("districts.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    taluka_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("talukas.id", ondelete="SET NULL"), nullable=True
+    )
+    village_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("villages.id", ondelete="SET NULL"), nullable=True
+    )
+    pin_code: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class EquipmentSource(Base):
+    __tablename__ = "equipment_sources"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    source_type: Mapped[str] = mapped_column(String(60), default="manufacturer_doc", nullable=False)
+    reference_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class EquipmentMaster(Base):
+    __tablename__ = "equipment_master"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    standard_code: Mapped[str | None] = mapped_column(String(60), unique=True, nullable=True)
+    category_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment_categories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    subcategory_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment_subcategories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    source_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("equipment_sources.id", ondelete="SET NULL"), nullable=True
+    )
+    name: Mapped[str] = mapped_column(String(180), nullable=False, index=True)
+    name_hi: Mapped[str] = mapped_column(String(220), nullable=False)
+    name_mr: Mapped[str] = mapped_column(String(220), nullable=False)
+    product_type: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    farming_purpose: Mapped[str] = mapped_column(Text, nullable=False)
+    applicable_activities: Mapped[str] = mapped_column(Text, nullable=False)
+    relevant_crops: Mapped[str] = mapped_column(Text, nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(40), default="unverified", nullable=False)
+    last_reviewed_at: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    import_batch_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class EquipmentVariant(Base):
+    __tablename__ = "equipment_variants"
+    __table_args__ = (
+        UniqueConstraint("master_id", "brand", "model_variant", name="uq_master_brand_variant"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    master_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment_master.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    brand: Mapped[str] = mapped_column(String(100), nullable=False)
+    model_variant: Mapped[str] = mapped_column(String(120), nullable=False)
+    power_rating: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    hp_numeric: Mapped[float | None] = mapped_column(Float, nullable=True, index=True)
+    engine_type: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    fuel_type: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    capacity: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    size_spec: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    reference_price_inr: Mapped[float | None] = mapped_column(Float, nullable=True)
+    stock_status: Mapped[str] = mapped_column(String(40), default="available_reference", nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(40), default="unverified", nullable=False)
+    last_reviewed_at: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class EquipmentSpecification(Base):
+    __tablename__ = "equipment_specifications"
+    __table_args__ = (UniqueConstraint("variant_id", "spec_key", name="uq_variant_spec_key"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    variant_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment_variants.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    spec_key: Mapped[str] = mapped_column(String(100), nullable=False)
+    spec_value: Mapped[str] = mapped_column(String(255), nullable=False)
+    spec_unit: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class EquipmentAlias(Base):
+    __tablename__ = "equipment_aliases"
+    __table_args__ = (UniqueConstraint("master_id", "alias_text", "language", name="uq_master_alias_lang"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    master_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment_master.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    alias_text: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
+    language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
+
+
+class ListingAvailability(Base):
+    __tablename__ = "listing_availability"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    listing_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    available_from: Mapped[date] = mapped_column(Date, nullable=False)
+    available_to: Mapped[date] = mapped_column(Date, nullable=False)
+    is_blocked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class RentalPrice(Base):
+    __tablename__ = "rental_prices"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    listing_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    pricing_unit: Mapped[str] = mapped_column(String(30), default="per_day", nullable=False)
+    amount_inr: Mapped[float] = mapped_column(Float, nullable=False)
+    includes_operator: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    includes_fuel: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class BookingStatusHistory(Base):
+    __tablename__ = "booking_status_history"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    booking_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("bookings.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    previous_status: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    new_status: Mapped[str] = mapped_column(String(20), nullable=False)
+    changed_by_user_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class FarmerPreference(Base):
+    __tablename__ = "farmer_preferences"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    farmer_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
+    preferred_crops: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    preferred_activities: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    soil_type: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    land_size_acres: Mapped[float | None] = mapped_column(Float, nullable=True)
+    budget_per_day: Mapped[float | None] = mapped_column(Float, nullable=True)
+    preferred_district: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    preferred_state: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class ModelVersion(Base):
+    __tablename__ = "model_versions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    version_tag: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    algorithm_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    features_json: Mapped[str] = mapped_column(Text, nullable=False)
+    hyperparameters_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class RecommendationHistory(Base):
+    __tablename__ = "recommendation_history"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    farmer_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    model_version_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("model_versions.id", ondelete="SET NULL"), nullable=True
+    )
+    crop_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    farming_activity: Mapped[str] = mapped_column(String(80), nullable=False)
+    soil_type: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    land_size_acres: Mapped[float] = mapped_column(Float, nullable=False)
+    max_daily_budget: Mapped[float] = mapped_column(Float, nullable=False)
+    rental_days: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    district: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    total_evaluated: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    total_eligible: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    recommended_ids_json: Mapped[str] = mapped_column(Text, nullable=False)
+    request_payload_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class RecommendationFeedback(Base):
+    __tablename__ = "recommendation_feedback"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    recommendation_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("recommendation_history.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    farmer_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    equipment_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    feedback_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    comment: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class EquipmentInteraction(Base):
+    __tablename__ = "equipment_interactions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    equipment_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("equipment.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    interaction_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    metadata_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class ModelEvaluationResult(Base):
+    __tablename__ = "model_evaluation_results"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    model_version_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("model_versions.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    dataset_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    dataset_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    sample_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    k_value: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
+    precision_at_k: Mapped[float | None] = mapped_column(Float, nullable=True)
+    recall_at_k: Mapped[float | None] = mapped_column(Float, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    evaluated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, ThumbsUp, ThumbsDown } from 'lucide-react'
 import api from '../services/api'
 import EquipmentCard from '../components/EquipmentCard'
 import { AgriAuroraBackground } from '../components/AgriBackground'
@@ -24,11 +24,14 @@ export default function RecommendPage() {
     land_size_acres: '3',
     land_unit: 'acres',
     farming_activity: 'Land Preparation',
+    soil_type: 'All',
+    rental_days: '1',
     max_daily_budget: '2000',
     start_date: '',
     end_date: '',
   })
   const [result, setResult] = useState(null)
+  const [feedbackMap, setFeedbackMap] = useState({})
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -42,6 +45,8 @@ export default function RecommendPage() {
         land_size_acres: Number(form.land_size_acres),
         land_unit: form.land_unit,
         farming_activity: form.farming_activity,
+        soil_type: form.soil_type === 'All' ? null : form.soil_type,
+        rental_days: Number(form.rental_days) || 1,
         max_daily_budget: Number(form.max_daily_budget),
         village: form.village || null,
         district: form.district || null,
@@ -52,10 +57,24 @@ export default function RecommendPage() {
       }
       const { data } = await api.post('/api/recommendations', payload)
       setResult(data)
+      setFeedbackMap({})
     } catch (err) {
       setError(err.response?.data?.detail || t('recommend.error'))
     } finally {
       setLoading(false)
+    }
+  }
+
+  const submitFeedback = async (equipmentId, feedbackType) => {
+    try {
+      await api.post('/api/recommendations/feedback', {
+        recommendation_id: result?.recommendation_id || null,
+        equipment_id: equipmentId,
+        feedback_type: feedbackType,
+      })
+      setFeedbackMap((prev) => ({ ...prev, [equipmentId]: feedbackType }))
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Could not save feedback. Please try again.')
     }
   }
 
@@ -212,6 +231,33 @@ export default function RecommendPage() {
           </div>
 
           <div>
+            <label className="agri-label">Soil Type</label>
+            <select
+              value={form.soil_type}
+              onChange={(e) => setForm((p) => ({ ...p, soil_type: e.target.value }))}
+              className="agri-input"
+            >
+              <option value="All">Any Soil Type</option>
+              <option value="Black Cotton Soil">Black Cotton Soil</option>
+              <option value="Loamy Soil">Loamy Soil</option>
+              <option value="Sandy Soil">Sandy Soil</option>
+              <option value="Clayey Soil">Clayey Soil</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="agri-label">Rental Duration (Days)</label>
+            <input
+              type="number"
+              min="1"
+              max="365"
+              value={form.rental_days}
+              onChange={(e) => setForm((p) => ({ ...p, rental_days: e.target.value }))}
+              className="agri-input"
+            />
+          </div>
+
+          <div>
             <label className="agri-label">{t('recommend.endDate')}</label>
             <input
               type="date"
@@ -261,11 +307,46 @@ export default function RecommendPage() {
             <StaggerGrid className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {result.recommendations.map((rec) => (
                 <StaggerItem key={rec.equipment.id}>
-                  <EquipmentCard
-                    item={rec.equipment}
-                    matchScore={rec.match_score}
-                    reasons={rec.reasons}
-                  />
+                  <div className="flex h-full flex-col gap-2">
+                    <EquipmentCard
+                      item={rec.equipment}
+                      matchScore={rec.match_score}
+                      reasons={rec.reasons}
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DDE7D5] bg-[#FAFAF6] px-3.5 py-2.5 text-xs text-[#202923]">
+                      <span className="font-medium">
+                        {feedbackMap[rec.equipment.id]
+                          ? 'Thanks for your feedback!'
+                          : 'Was this recommendation helpful?'}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => submitFeedback(rec.equipment.id, 'helpful')}
+                          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 font-semibold transition ${
+                            feedbackMap[rec.equipment.id] === 'helpful'
+                              ? 'bg-[#174B38] text-white'
+                              : 'border border-[#DDE7D5] bg-white text-[#174B38] hover:bg-[#EFF5EE]'
+                          }`}
+                        >
+                          <ThumbsUp className="h-3.5 w-3.5 shrink-0" />
+                          Helpful
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => submitFeedback(rec.equipment.id, 'not_helpful')}
+                          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 font-semibold transition ${
+                            feedbackMap[rec.equipment.id] === 'not_helpful'
+                              ? 'bg-amber-700 text-white'
+                              : 'border border-[#DDE7D5] bg-white text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          <ThumbsDown className="h-3.5 w-3.5 shrink-0" />
+                          Not Helpful
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </StaggerItem>
               ))}
             </StaggerGrid>
