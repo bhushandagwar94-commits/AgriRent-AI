@@ -276,7 +276,10 @@ def record_equipment_interaction(
 
 @router.get("/evaluation")
 def get_model_evaluation_report(db: Session = Depends(get_db)):
-    """Return honest synthetic evaluation metrics and real feedback counts (no fabricated accuracy)."""
+    """Return honest synthetic evaluation metrics, trained classifier summary, and real feedback counts."""
+    from pathlib import Path
+    import joblib
+
     synthetic_metrics = run_evaluation(k_values=(3, 5))
     total_history = db.query(func.count(RecommendationHistory.id)).scalar() or 0
     total_feedback = db.query(func.count(RecommendationFeedback.id)).scalar() or 0
@@ -292,9 +295,19 @@ def get_model_evaluation_report(db: Session = Depends(get_db)):
         .scalar()
         or 0
     )
+    cls_meta_path = Path(__file__).resolve().parents[2] / "ml" / "models" / "training_metadata.json"
+    cls_summary = json.loads(cls_meta_path.read_text(encoding="utf-8")) if cls_meta_path.exists() else None
+
     return {
         "model_version": "v2.0-hybrid-cosine",
         "algorithm": "Stage 1 Eligibility Filtering + Scikit-learn OneHotEncoder + MinMaxScaler + Cosine Similarity",
+        "classification_model": {
+            "status": "trained" if cls_summary else "not_trained",
+            "best_algorithm": cls_summary.get("best_algorithm") if cls_summary else None,
+            "train_records": cls_summary.get("train_records") if cls_summary else None,
+            "test_records": cls_summary.get("test_records") if cls_summary else None,
+            "metrics": cls_summary.get("best_model_metrics") if cls_summary else None,
+        },
         "synthetic_benchmark": {
             "dataset_type": "synthetic_demo",
             "equipment_count": len(SYNTHETIC_TEST_EQUIPMENT),
@@ -314,4 +327,34 @@ def get_model_evaluation_report(db: Session = Depends(get_db)):
             ),
         },
     }
+
+
+@router.post("/classify")
+def classify_equipment_category(
+    equipment_name: str,
+    operating_requirements: str = "",
+    fuel_or_power_type: str = "Not specified",
+    horsepower_hp: float | None = None,
+):
+    """Predict equipment category using the trained Scikit-learn RandomForest classifier."""
+    from pathlib import Path
+    import joblib
+    import pandas as pd
+
+    model_path = Path(__file__).resolve().parents[2] / "ml" / "models" / "equipment_classifier.joblib"
+    if not model_path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trained classifier artifact not found.")
+
+    pipe = joblib.load(model_path)
+    df_in = pd.DataFrame(
+        [
+            {
+                "text_features": f"{equipment_name} {operating_requirements}".strip(),
+                "fuel_or_power_type": fuel_or_power_type,
+                "horsepower_hp": horsepower_hp,
+            }
+        ]
+    )
+    pred = str(pipe.predict(df_in)[0])
+    return {"equipment_name": equipment_name, "predicted_category": pred, "model": "equipment_classifier.joblib"}
 

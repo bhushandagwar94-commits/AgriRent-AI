@@ -1,0 +1,48 @@
+{
+  "evaluated_at": "2026-12-15T10:00:15Z",
+  "classification_evaluation": {
+    "status": "trained_and_evaluated",
+    "best_algorithm": "random_forest",
+    "train_records": 1036,
+    "test_records": 259,
+    "metrics": {
+      "accuracy": 0.9961,
+      "precision_weighted": 0.9966,
+      "recall_weighted": 0.9961,
+      "f1_weighted": 0.996
+    },
+    "candidate_comparison": {
+      "decision_tree": {
+        "accuracy": 0.9846,
+        "precision_weighted": 0.9858,
+        "recall_weighted": 0.9846,
+        "f1_weighted": 0.9842
+      },
+      "random_forest": {
+        "accuracy": 0.9961,
+        "precision_weighted": 0.9966,
+        "recall_weighted": 0.9961,
+        "f1_weighted": 0.996
+      },
+      "linear_svc": {
+        "accuracy": 0.9884,
+        "precision_weighted": 0.9899,
+        "recall_weighted": 0.9884,
+        "f1_weighted": 0.988
+      }
+    }
+  },
+  "recommendation_evaluation": {
+    "algorithm": "Eligibility Filtering + OneHotEncoder + MinMaxScaler + Cosine Similarity",
+    "dataset_type": "synthetic_demo",
+    "equipment_count": 7,
+    "query_count": 4,
+    "metrics": {
+      "precision@3": 1.0,
+      "recall@3": 1.0,
+      "precision@5": 1.0,
+      "recall@5": 1.0
+    },
+    "limitation": "Synthetic demonstration metrics only; does not represent real-world production accuracy."
+  }
+}

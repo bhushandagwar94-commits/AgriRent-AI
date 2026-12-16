@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-15T09:58:43Z",
+  "raw_total_records": 1668,
+  "sql_master_catalog_records": 1052,
+  "sql_rental_listing_records": 124,
+  "external_farmech_records": 492,
+  "duplicates_removed": 133,
+  "cleaned_combined_records": 1535,
+  "classification_dataset_records": 1295,
+  "classification_categories_count": 21,
+  "missing_values_per_column": {
+    "equipment_id": 0,
+    "equipment_name": 0,
+    "equipment_category": 0,
+    "equipment_subcategory": 0,
+    "equipment_type": 0,
+    "crop_compatibility": 0,
+    "farming_activity": 0,
+    "min_land_size": 1411,
+    "max_land_size": 1411,
+    "horsepower_hp": 561,
+    "equipment_capacity": 359,
+    "fuel_or_power_type": 938,
+    "operating_requirements": 0,
+    "estimated_rental_price_inr": 1411,
+    "equipment_specifications": 0,
+    "data_source": 0,
+    "source_url": 0,
+    "verification_status": 0,
+    "record_origin": 0
+  }
+}

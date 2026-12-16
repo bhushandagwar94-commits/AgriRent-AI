@@ -357,7 +357,16 @@ def test_hybrid_ml_and_catalog_import_workflow(async_db_override):
         eval_res = client.get("/api/recommendations/evaluation")
         assert eval_res.status_code == 200
         assert "synthetic_benchmark" in eval_res.json()
+        assert eval_res.json()["classification_model"]["status"] == "trained"
         assert eval_res.json()["real_usage_telemetry"]["production_accuracy_status"] == "insufficient_real_labels"
+
+        # Check trained classifier endpoint
+        cls_res = client.post(
+            "/api/recommendations/classify",
+            params={"equipment_name": "Kirloskar 5 HP Electric Water Pump", "horsepower_hp": 5.0},
+        )
+        assert cls_res.status_code == 200
+        assert cls_res.json()["predicted_category"]
 
         # Test CSV import preview -> commit -> rollback (must NOT create rental listings)
         csv_data = (

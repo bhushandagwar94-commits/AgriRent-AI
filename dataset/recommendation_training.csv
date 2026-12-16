@@ -1,0 +1,125 @@
+equipment_id,equipment_name,equipment_category,min_land_size_acres,max_land_size_acres,capacity_unit,horsepower_hp,rental_price_inr,district,state,is_available,is_demo,supported_crops,supported_activities,source_table,export_date,helpful_count,not_helpful_count
+1,Mahindra 575 DI Tractor,Tractor,1.0,10.0,acres/day,,1500.0,Wardha,Maharashtra,1,1,"Cotton,Maize,Soybean,Sugarcane,Wheat","Cultivation,Land Preparation,Soil Preparation,Sowing",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+2,Tractor with 6ft Rotavator,Tractor with Rotavator,1.0,6.0,acres/day,,1800.0,Wardha,Maharashtra,1,1,"Cotton,Maize,Rice,Soybean,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,1,0
+3,Shaktiman 5ft Rotavator,Rotavator,0.5,5.0,acres/day,,1300.0,Wardha,Maharashtra,1,1,"Cotton,Maize,Soybean,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+4,9-Tyne Spring Cultivator,Cultivator,0.5,7.5,acres/day,,1050.0,Wardha,Maharashtra,1,1,"Cotton,Maize,Soybean,Wheat","Cultivation,Land Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+5,Multi-Crop Zero-Till Seed Drill,Seed Drill,1.0,8.0,acres/day,,1350.0,Nagpur,Maharashtra,1,1,"Cotton,Maize,Soybean,Wheat",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+6,Tractor Mounted Boom Sprayer 400L,Sprayer,1.0,14.0,acres/day,,1200.0,Nagpur,Maharashtra,1,1,"Cotton,Soybean,Sugarcane,Wheat",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+7,VST Shakti 13HP Power Tiller,Power Tiller,0.5,3.0,acres/day,,950.0,Nagpur,Maharashtra,1,1,"Cotton,Maize,Rice,Soybean","Cultivation,Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+8,Kartar Combine Harvester,Combine Harvester,2.0,18.0,acres/day,,4500.0,Nagpur,Maharashtra,1,1,"Rice,Soybean,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+9,Paddy & Wheat Multi-Crop Thresher,Thresher,1.0,10.0,acres/day,,1900.0,Nagpur,Maharashtra,1,1,"Maize,Rice,Soybean,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+10,3-Bottom Reversible MB Plough,Plough,1.0,6.5,acres/day,,1250.0,Yavatmal,Maharashtra,1,1,"Cotton,Soybean,Sugarcane,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+11,Swaraj 744 FE Tractor,Tractor,1.0,9.5,acres/day,,1550.0,Yavatmal,Maharashtra,1,1,"Cotton,Soybean,Sugarcane,Wheat","Cultivation,Land Preparation,Sowing",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+12,Tractor with 7ft Rotavator,Tractor with Rotavator,1.5,7.5,acres/day,,1950.0,Yavatmal,Maharashtra,1,1,"Cotton,Soybean,Sugarcane,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+13,Cotton & Soybean Planter Seed Drill,Seed Drill,1.0,7.0,acres/day,,1400.0,Yavatmal,Maharashtra,1,1,"Cotton,Maize,Soybean",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+14,High-Pressure Orchard & Crop Sprayer,Sprayer,0.5,10.0,acres/day,,1100.0,Yavatmal,Maharashtra,1,1,"Cotton,Maize,Soybean,Sugarcane",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+15,11-Tyne Rigid Cultivator,Cultivator,1.0,8.5,acres/day,,1150.0,Amravati,Maharashtra,1,1,"Cotton,Maize,Soybean,Wheat","Cultivation,Land Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+16,John Deere 5050D Tractor,Tractor,1.0,11.0,acres/day,,1650.0,Amravati,Maharashtra,1,1,"Cotton,Maize,Soybean,Sugarcane,Wheat","Cultivation,Land Preparation,Soil Preparation,Sowing",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+17,Mini Power Tiller 9HP,Power Tiller,0.5,2.5,acres/day,,850.0,Amravati,Maharashtra,1,1,"Cotton,Other,Rice,Soybean","Cultivation,Land Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+18,Disc Plough 3-Disc,Plough,1.5,7.0,acres/day,,1300.0,Amravati,Maharashtra,1,1,"Cotton,Soybean,Sugarcane","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+19,Soybean & Wheat Seed Drill 9-Row,Seed Drill,0.5,6.0,acres/day,,1200.0,Amravati,Maharashtra,1,1,"Maize,Soybean,Wheat",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+20,Tractor Mounted 600L Sprayer,Sprayer,2.0,16.0,acres/day,,1450.0,Akola,Maharashtra,1,1,"Cotton,Soybean,Sugarcane",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+21,Rotavator 5.5ft Economy,Rotavator,0.5,4.5,acres/day,,1200.0,Akola,Maharashtra,1,1,"Cotton,Soybean,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+22,Tracked Paddy Combine Harvester,Combine Harvester,1.5,14.0,acres/day,,4200.0,Akola,Maharashtra,1,1,"Rice,Soybean,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+23,Maize & Grain Thresher,Thresher,1.0,9.0,acres/day,,1750.0,Akola,Maharashtra,1,1,"Maize,Soybean,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+24,2-Bottom Disc Plough,Plough,0.5,5.0,acres/day,,1050.0,Akola,Maharashtra,1,1,"Cotton,Maize,Soybean,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+25,Sonalika DI 35 Tractor,Tractor,0.5,7.5,acres/day,,1350.0,Washim,Maharashtra,1,1,"Cotton,Rice,Soybean,Wheat","Cultivation,Land Preparation,Sowing",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+26,Tractor with 5ft Rotavator,Tractor with Rotavator,0.5,5.0,acres/day,,1650.0,Washim,Maharashtra,1,1,"Cotton,Maize,Soybean,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+27,Inter-Row Weeder & Cultivator,Cultivator,0.5,5.5,acres/day,,950.0,Washim,Maharashtra,1,1,"Cotton,Maize,Soybean,Sugarcane",Cultivation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+28,Pneumatic Precision Seed Drill,Seed Drill,1.5,9.0,acres/day,,1550.0,Washim,Maharashtra,1,1,"Cotton,Maize,Soybean,Wheat",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+29,Portable Power Sprayer with Hose,Sprayer,0.5,5.0,acres/day,,800.0,Washim,Maharashtra,1,1,"Cotton,Other,Rice,Soybean,Wheat",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+30,Sugarcane & Cotton Subsoiler Plough,Plough,2.0,8.0,acres/day,,1450.0,Nagpur,Maharashtra,1,1,"Cotton,Sugarcane","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+31,Self-Propelled Reaper Harvester,Combine Harvester,0.5,6.0,acres/day,,2200.0,Wardha,Maharashtra,1,1,"Rice,Soybean,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+32,Heavy Duty Maize & Soybean Thresher,Thresher,1.0,11.0,acres/day,,1850.0,Yavatmal,Maharashtra,0,1,"Maize,Soybean,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+33,Sugarcane Planter 2-Row,Sugarcane planter,1.0,5.0,acres/day,,2100.0,Pune,Maharashtra,1,1,Sugarcane,Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+34,Tractor Mounted Orchard Boom Sprayer,Boom sprayer,1.0,12.0,acres/day,,1350.0,Nashik,Maharashtra,1,1,"Cotton,Orange,Sugarcane",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+35,Laser Land Leveller Bucket,Laser land leveller,2.0,10.0,acres/day,,2400.0,Kolhapur,Maharashtra,1,1,"Cotton,Rice,Sugarcane,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+36,16-Disc Heavy Harrow,Disc harrow,1.0,8.0,acres/day,,1250.0,Buldhana,Maharashtra,1,1,"Cotton,Soybean,Sugarcane,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+37,5HP Diesel Irrigation Water Pump,Diesel pump,0.5,6.0,acres/day,,650.0,Chandrapur,Maharashtra,1,1,"Cotton,Soybean,Tur,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+38,Paddy Transplanter 4-Row Walk Behind,Paddy transplanter,0.5,4.0,acres/day,,1850.0,Bhandara,Maharashtra,1,1,Rice,Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+39,Rice Mill Mini Huller Unit,Rice mill,0.5,8.0,acres/day,,1100.0,Gondia,Maharashtra,1,1,Rice,Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+40,Drip & Sprinkler Portable Kit,Sprinkler system,0.5,5.0,acres/day,,700.0,Jalgaon,Maharashtra,1,1,"Cotton,Groundnut,Soybean,Tur",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+41,Electric Submersible Pump 7.5HP,Electric pump,1.0,8.0,acres/day,,600.0,Ahilyanagar,Maharashtra,1,1,"Cotton,Onion,Sugarcane,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+42,Chaff Cutter Tractor PTO,Chaff cutter,0.5,10.0,acres/day,,850.0,Solapur,Maharashtra,1,1,"Maize,Soybean,Sugarcane",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+43,Happy Seeder Zero-Till Drill,Zero-till seed drill,1.5,10.0,acres/day,,1700.0,Ludhiana,Punjab,1,1,"Maize,Rice,Wheat",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+44,Self-Propelled Combine Harvester Punjab,Combine harvester,2.5,20.0,acres/day,,4800.0,Amritsar,Punjab,1,1,"Rice,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+45,Straw Baler Round Hay,Baler,2.0,15.0,acres/day,,2600.0,Karnal,Haryana,1,1,"Rice,Sugarcane,Wheat",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+46,Potato Digger Shaker Unit,Potato digger,1.0,6.0,acres/day,,1500.0,Meerut,Uttar Pradesh,1,1,"Potato,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+47,Sugarcane Harvester Chopper,Sugarcane harvester,3.0,12.0,acres/day,,5500.0,Varanasi,Uttar Pradesh,1,1,Sugarcane,Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+48,Multi-Crop Planter 6-Row MP,Multi-crop planter,1.0,9.0,acres/day,,1450.0,Indore,Madhya Pradesh,1,1,"Gram,Pulses,Soybean,Wheat",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+49,Grain Cleaner & Grader Mobile,Grain cleaner,1.0,12.0,acres/day,,1150.0,Sehore,Madhya Pradesh,1,1,"Gram,Pulses,Soybean,Wheat",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+50,Groundnut Digger & Shaker,Groundnut digger,1.0,6.5,acres/day,,1600.0,Rajkot,Gujarat,1,1,"Cotton,Groundnut",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+51,Battery Knapsack Power Sprayer 20L,Battery sprayer,0.5,4.0,acres/day,,350.0,Jaipur,Rajasthan,1,1,"Bajra,Cotton,Mustard,Pulses,Wheat",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+52,Power Weeder 5HP Inter-Row,Power weeder,0.5,3.5,acres/day,,850.0,Mandya,Karnataka,1,1,"Cotton,Maize,Ragi,Sugarcane",Cultivation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+53,Maize Sheller High Output,Maize sheller,0.5,10.0,acres/day,,1300.0,Karimnagar,Telangana,1,1,"Maize,Rice,Turmeric","Harvesting,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+54,Tractor Mounted Reaper Binder,Reaper,1.0,8.0,acres/day,,2100.0,Thanjavur,Tamil Nadu,1,1,"Rice,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+55,Drip Irrigation Manifold Kit,Drip irrigation equipment,0.5,4.0,acres/day,,750.0,Palakkad,Kerala,1,1,"Banana,Coconut,Cotton,Spices",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+56,Inter-Cultivator Rotary Weeder,Inter-cultivator,0.5,4.5,acres/day,,900.0,Bardhaman,West Bengal,1,1,"Jute,Maize,Potato,Rice",Cultivation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+57,25HP Mini Orchard Tractor,20-30 HP tractor,0.5,4.0,acres/day,45.0,950.0,Nagpur,Maharashtra,1,1,"Cotton,Orange,Soybean,Vegetables","Cultivation,Land Preparation,Spraying",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+58,55HP Heavy Utility Tractor,50-60 HP tractor,2.0,14.0,acres/day,45.0,1900.0,Karnal,Haryana,1,1,"Cotton,Rice,Sugarcane,Wheat","Harvesting,Land Preparation,Transport",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+59,65HP 4WD Heavy Tractor,Above 60 HP tractor,3.0,18.0,acres/day,45.0,2350.0,Patiala,Punjab,1,1,"Rice,Sugarcane,Wheat","Harvesting,Land Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+60,35HP Economy Farm Tractor,30-40 HP tractor,1.0,7.5,acres/day,45.0,1250.0,Sehore,Madhya Pradesh,1,1,"Mustard,Pulses,Soybean,Wheat","Cultivation,Land Preparation,Sowing",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+61,Hydraulic Tipping Tractor Trolley,Tractor trolley,1.0,12.0,acres/day,45.0,700.0,Ujjain,Madhya Pradesh,1,1,"Cotton,Rice,Soybean,Sugarcane,Wheat","Post-harvest,Transport",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+62,Reversible Hydraulic MB Plough,Reversible plough,1.0,7.0,acres/day,,1200.0,Belagavi,Karnataka,1,1,"Cotton,Soybean,Sugarcane,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+63,Tractor Mounted Water Pump PTO,Tractor-mounted water pump,1.0,10.0,acres/day,45.0,600.0,Guntur,Andhra Pradesh,1,1,"Cotton,Rice,Sugarcane,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+64,Straw Reaper Harvester Attachment,Straw reaper,2.0,12.0,acres/day,,1800.0,Hisar,Haryana,1,1,"Rice,Wheat","Harvesting,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+65,Knapsack Manual Sprayer 16L,Knapsack sprayer,0.2,2.0,acres/day,,120.0,Gaya,Bihar,1,1,"Cotton,Rice,Soybean,Vegetables,Wheat",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+66,Hand Lever Crop Sprayer,Hand sprayer,0.2,1.5,acres/day,,100.0,Puri,Odisha,1,1,"Cotton,Mustard,Pulses,Vegetables",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+67,16L Battery Knapsack Sprayer,Battery sprayer,0.3,3.5,acres/day,,220.0,Warangal,Telangana,1,1,"Chilli,Cotton,Rice,Soybean,Vegetables",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+68,Portable Petrol Power Sprayer,Power sprayer,0.5,5.0,acres/day,,450.0,Jorhat,Assam,1,1,"Cotton,Mango,Orange,Tea,Vegetables","Horticulture,Spraying",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+69,Agricultural Drone Spraying Service,Drone spraying service,2.0,25.0,acres/day,,650.0,Nashik,Maharashtra,1,1,"Cotton,Rice,Soybean,Sugarcane,Wheat",Spraying,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+70,Manual Push Seed Planter,Manual seeder,0.2,1.5,acres/day,,150.0,Ranchi,Jharkhand,1,1,"Cotton,Groundnut,Maize,Soybean,Vegetables",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+71,Brush Cutter & Grass Trimmer,Brush cutter,0.2,2.0,acres/day,,320.0,Kangra,Himachal Pradesh,1,1,"Other,Rice,Tea,Vegetables,Wheat","Cultivation,Harvesting",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+72,Digital Soil Testing & pH Kit,Soil testing device,0.5,20.0,acres/day,,250.0,Anand,Gujarat,1,1,"Cotton,Rice,Soybean,Vegetables,Wheat","Other,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+73,Digital Grain Moisture Meter,Digital moisture meter,0.5,25.0,acres/day,,180.0,Muzaffarpur,Bihar,1,1,"Maize,Pulses,Rice,Soybean,Wheat",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+74,Heavy Duty Agricultural Tarpaulin 24x18ft,Tarpaulin,0.5,15.0,acres/day,,100.0,Cuttack,Odisha,1,1,"Groundnut,Maize,Rice,Soybean,Wheat",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+75,Agricultural Weighing Scale 200kg,Agricultural weighing scale,0.5,20.0,acres/day,,140.0,Agra,Uttar Pradesh,1,1,"Onion,Potato,Pulses,Rice,Wheat",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+76,Rain Gun High-Pressure Sprinkler,Rain gun,1.0,8.0,acres/day,,550.0,Kolhapur,Maharashtra,1,1,"Cotton,Groundnut,Maize,Sugarcane,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+77,5HP Solar Water Pump Portable,Solar water pump,0.5,5.0,acres/day,,450.0,Jodhpur,Rajasthan,1,1,"Mustard,Pulses,Vegetables,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+78,Submersible Borewell Pump 5HP,Submersible pump,1.0,7.0,acres/day,,500.0,Kurukshetra,Haryana,1,1,"Cotton,Rice,Sugarcane,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,4,2
+79,Mini Sprinkler Irrigation Set,Mini sprinklers,0.5,4.0,acres/day,,380.0,Mehsana,Gujarat,1,1,"Groundnut,Onion,Potato,Vegetables",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+80,Fertigation Venturi & Filter Unit,Fertigation equipment,0.5,6.0,acres/day,,300.0,Erode,Tamil Nadu,1,1,"Banana,Cotton,Sugarcane,Vegetables",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+81,Portable Milking Machine Single Bucket,Milking machine,0.5,5.0,acres/day,,400.0,Ludhiana,Punjab,1,1,Other,Livestock,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+82,Heavy Duty Silage & Fodder Chopper,Silage machine,1.0,12.0,acres/day,,950.0,Bhopal,Madhya Pradesh,1,1,"Maize,Other,Sugarcane","Livestock,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+83,Electric Fodder Cutter 3HP,Fodder cutter,0.5,6.0,acres/day,,350.0,Jaipur,Rajasthan,1,1,"Maize,Other,Wheat",Livestock,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+84,Coconut Climbing & Harvesting Tool,Coconut climbing machine,0.5,4.0,acres/day,,250.0,Thrissur,Kerala,1,1,Coconut,"Harvesting,Horticulture",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+85,Coffee Pulper Processing Unit,Coffee pulper,1.0,6.0,acres/day,,850.0,Idukki,Kerala,1,1,Coffee,"Horticulture,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+86,Tea Leaf Harvesting Machine,Tea harvesting machine,1.0,5.0,acres/day,,750.0,Dibrugarh,Assam,1,1,Tea,"Harvesting,Horticulture",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+87,Orchard Mist Blower Sprayer,Orchard sprayer,1.0,8.0,acres/day,,900.0,Shimla,Himachal Pradesh,1,1,"Apple,Banana,Coconut,Orange","Horticulture,Spraying",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+88,Fruit & Vegetable Grading Machine,Fruit grading machine,1.0,10.0,acres/day,,1100.0,Solan,Himachal Pradesh,1,1,"Apple,Onion,Orange,Potato","Horticulture,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+89,Mini Agricultural Trailer 2-Ton,Mini agricultural trailer,0.5,6.0,acres/day,,450.0,Hooghly,West Bengal,1,1,"Maize,Potato,Rice,Vegetables",Transport,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+90,Power Cart Motorized Barrow,Power cart,0.2,3.0,acres/day,,380.0,North Goa,Goa,1,1,"Banana,Coconut,Spices,Vegetables",Transport,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+91,Tractor Front-End Agricultural Loader,Agricultural loader,2.0,15.0,acres/day,,1600.0,Raipur,Chhattisgarh,1,1,"Maize,Rice,Sugarcane,Wheat","Post-harvest,Transport",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+92,Flour Mill Mobile Mini Unit,Flour mill,0.5,8.0,acres/day,,600.0,Durg,Chhattisgarh,1,1,"Bajra,Maize,Pulses,Wheat",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+93,Cold-Pressed Oil Extraction Machine,Oil extraction machine,0.5,6.0,acres/day,,950.0,Rajkot,Gujarat,1,1,"Coconut,Groundnut,Mustard,Soybean",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+94,Dal Milling & Splitting Unit,Dal milling machine,0.5,8.0,acres/day,,1100.0,Bengaluru Rural,Karnataka,1,1,"Gram,Pulses,Tur",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+95,Groundnut Decorticator Shelling Machine,Groundnut decorticator,0.5,8.0,acres/day,,550.0,Junagadh,Gujarat,1,1,Groundnut,Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+96,Onion Harvester & Digger Unit,Onion harvester,1.0,6.0,acres/day,,1400.0,Nashik,Maharashtra,1,1,"Onion,Potato",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+97,Mini Combine Harvester 4-Foot,Mini combine harvester,1.0,8.0,acres/day,,2800.0,Nadia,West Bengal,1,1,"Rice,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+98,Paddy Thresher Drum Type,Paddy thresher,0.5,7.0,acres/day,,1150.0,Sambalpur,Odisha,1,1,Rice,"Harvesting,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+99,Pneumatic 4-Row Precision Planter,Pneumatic planter,1.5,10.0,acres/day,,1650.0,Dharwad,Karnataka,1,1,"Cotton,Groundnut,Maize,Soybean",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+100,Vegetable Plug Transplanter,Vegetable transplanter,0.5,4.0,acres/day,,1200.0,Udham Singh Nagar,Uttarakhand,1,1,"Chilli,Onion,Vegetables",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+101,Chisel Plough Deep Ripper,Chisel plough,1.5,8.0,acres/day,,1150.0,Jammu,Jammu and Kashmir,1,1,"Cotton,Sugarcane,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+102,Garden Mini Tiller 5HP,Garden tiller,0.2,2.0,acres/day,12.0,450.0,West Tripura,Tripura,1,1,"Other,Spices,Vegetables","Cultivation,Land Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+103,Inter-Row Power Weeder 4HP,Power weeder,0.3,3.0,acres/day,,500.0,Puducherry,Puducherry,1,1,"Cotton,Maize,Rice,Vegetables",Cultivation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+104,Agricultural Water Hose 100m Roll,Agricultural water hose,0.2,5.0,acres/day,,150.0,New Delhi,Delhi,1,1,"Cotton,Rice,Vegetables,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+105,Portable 2HP Petrol Water Pump,Portable water pump,0.2,3.5,acres/day,,350.0,Imphal West,Manipur,1,1,"Pulses,Rice,Vegetables,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,1,0
+106,Mist Blower Backpack Sprayer,Mist blower,0.5,4.5,acres/day,,420.0,Krishna,Andhra Pradesh,1,1,"Chilli,Cotton,Mango,Spices","Horticulture,Spraying",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+107,Chaff & Straw Chopper Shredder,Agricultural shredder,1.0,8.0,acres/day,,1200.0,Bathinda,Punjab,1,1,"Cotton,Maize,Sugarcane",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+108,Tractor Mounted Ridger 3-Row,Ridger,1.0,7.0,acres/day,,850.0,Meerut,Uttar Pradesh,1,1,"Cotton,Maize,Potato,Sugarcane","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+109,Fertilizer & Seed Spreader PTO,Fertilizer spreader,1.0,12.0,acres/day,,650.0,Chandigarh,Chandigarh,1,1,"Maize,Mustard,Rice,Wheat","Sowing,Spraying",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+110,Orchard Pruning Shears & Pole Saw Kit,Pruning tools,0.2,3.0,acres/day,,180.0,Kullu,Himachal Pradesh,1,1,"Apple,Coconut,Mango,Orange",Horticulture,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+111,Livestock Digital Weighing Platform,Livestock weighing equipment,0.5,10.0,acres/day,,450.0,Sri Ganganagar,Rajasthan,1,1,Other,Livestock,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+112,Hay & Fodder Rectangular Baler,Fodder baler,1.5,12.0,acres/day,,2200.0,Nizamabad,Telangana,1,1,"Maize,Other,Rice,Wheat","Livestock,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+113,Laser Land Leveler 7ft Hydraulic,Laser land leveller,2.0,12.0,acres/day,,2200.0,Karnal,Haryana,1,1,"Cotton,Rice,Sugarcane,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+114,Agricultural Water Tanker Bowser 3000L,Water tanker,0.5,20.0,acres/day,,750.0,Pune,Maharashtra,1,1,"Cotton,Sugarcane,Vegetables,Wheat",Irrigation,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+115,Tractor Mounted 14-Disc Harrow,Disc harrow,1.5,10.0,acres/day,,1100.0,Ujjain,Madhya Pradesh,1,1,"Cotton,Maize,Soybean,Wheat","Land Preparation,Soil Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+116,Self-Propelled Reaper Binder 4ft,Reaper binder,0.5,6.0,acres/day,,1800.0,Ludhiana,Punjab,1,1,"Rice,Soybean,Wheat",Harvesting,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+117,Tractor PTO Straw Reaper (Bhusa Machine),Straw reaper,2.0,14.0,acres/day,,2400.0,Patiala,Punjab,1,1,"Rice,Wheat","Harvesting,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+118,Automatic 2-Row Potato Planter,Potato planter,1.0,6.0,acres/day,,1350.0,Agra,Uttar Pradesh,1,1,"Potato,Vegetables",Sowing,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+119,Tractor Mounted Post Hole Digger (Auger),Post hole digger,0.5,8.0,acres/day,,950.0,Amravati,Maharashtra,1,1,"Coconut,Mango,Orange,Sugarcane","Horticulture,Land Preparation",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+120,HTP Power Sprayer Trolley Mounted 50m,Power sprayer,0.5,8.0,acres/day,,550.0,Nashik,Maharashtra,1,1,"Cotton,Grapes,Mango,Vegetables","Horticulture,Spraying",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+121,Electric Chaff Cutter 2HP (Kadba Kutti),Chaff cutter,0.5,10.0,acres/day,,350.0,Kolhapur,Maharashtra,1,1,"Maize,Other,Sugarcane","Livestock,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+122,Round Hay & Paddy Straw Baler,Baler,2.0,15.0,acres/day,,2600.0,Hisar,Haryana,1,1,"Maize,Rice,Wheat","Livestock,Post-harvest",equipment+compatibility,2026-12-15T04:25:21Z,0,0
+123,Mini Cold-Press Oil Expeller 10HP,Oil extraction machine,0.5,10.0,acres/day,,1200.0,Rajkot,Gujarat,1,1,"Groundnut,Mustard,Other,Soybean",Post-harvest,equipment+compatibility,2026-12-15T04:25:21Z,0,0
+124,Single-Row Tractor Forage Harvester,Forage harvester,1.5,10.0,acres/day,,2100.0,Anand,Gujarat,1,1,"Maize,Other,Sugarcane","Harvesting,Livestock",equipment+compatibility,2026-12-15T04:25:21Z,0,0

@@ -1,6 +1,6 @@
 {
   "brand": "AgriRent AI",
-  "brandIndia": "AgriRent AI India",
+  "brandIndia": "AgriRent AI",
   "nav": {
     "home": "Home",
     "browse": "Find Equipment",
@@ -13,9 +13,9 @@
     "logout": "Logout"
   },
   "hero": {
-    "badge": "Designed for Indian Agricultural Requirements",
-    "title": "AI-Based Agricultural Equipment Rental and Recommendation System",
-    "subtitle": "Find and rent suitable agricultural equipment based on your farming requirements.",
+    "badge": "Smart Rentals. Smarter Agriculture.",
+    "title": "The Right Equipment. The Smarter Way to Farm.",
+    "subtitle": "Discover, compare and rent agricultural equipment with AI-powered recommendations tailored to your crop, land size, farming activities and budget.",
     "findBtn": "Browse Equipment",
     "aiBtn": "Get Recommendations"
   },
@@ -29,7 +29,7 @@
     "allCategories": "All Categories",
     "searchBtn": "Search Equipment",
     "featuredTitle": "Featured Agricultural Equipment",
-    "featuredSub": "Active machinery listings stored in the AgriRent AI database.",
+    "featuredSub": "Explore reliable tractors, implements, pumps, and farm machinery ready for rent near you.",
     "viewFullCatalog": "View Full Catalogue",
     "loadingEquipment": "Loading equipment listings...",
     "noEquipment": "No equipment listings found in the database yet.",
@@ -48,13 +48,13 @@
     "cap7": "Multilingual interface in English, Hindi and Marathi",
     "launchAI": "Open Recommendation Engine",
     "regionAvailability": "Region-Wise Equipment Availability",
-    "regionSub": "Live equipment counts grouped by Indian state from the application database.",
+    "regionSub": "Available agricultural machinery across major Indian farming states.",
     "viewAllStates": "View All States",
     "showLessStates": "Show Top States",
     "categoriesCountLabel": "categories",
     "availableCountLabel": "available",
-    "statsTitle": "Platform Statistics (Live Database)",
-    "statsSub": "Actual record counts queried directly from the backend database.",
+    "statsTitle": "Platform Impact & Coverage",
+    "statsSub": "Real-time equipment availability, regional reach, and rental activity across India.",
     "statTotalEquipment": "Total Active Listings",
     "statAvailableNow": "Available for Rent",
     "statStates": "States Covered",
@@ -196,7 +196,7 @@
     "demoAdmin": "Demo Admin",
     "noAccount": "Don't have an account?",
     "registerHere": "Register here",
-    "registerTitle": "Create an AgriRent AI India Account",
+    "registerTitle": "Create an AgriRent AI Account",
     "registerSub": "Register as an Indian Farmer or Equipment Owner / Custom Hiring Centre (CHC).",
     "roleFarmer": "Farmer",
     "roleOwner": "Equipment Owner / CHC",
@@ -284,7 +284,7 @@
     "helpline": "Helpline (Demo): 1800-000-AGRI",
     "academic": "Academic Project",
     "degree": "B.Tech Artificial Intelligence & Data Science Major Project",
-    "copyright": "© {{year}} AgriRent AI India Edition. All demo listings are clearly labelled as synthetic demonstration data."
+    "copyright": "© {{year}} AgriRent AI. All demo listings are clearly labelled as synthetic demonstration data."
   },
   "categoryGroups": {
     "Tractors": "Tractors",

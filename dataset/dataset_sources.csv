@@ -1,0 +1,9 @@
+source_id,source_name,source_type,source_url,record_count,download_or_export_date,license_or_usage
+SQL-CAT-01,AgriRent AI SQLite Master Catalogue (equipment_catalog),internal_sql_export,local://backend/agrirent_dev.db,1052,2026-12-15T04:25:21Z,Project internal master reference (includes Machine Point & manufacturer specs)
+SQL-RENT-01,AgriRent AI SQLite Rental Listings (equipment),internal_sql_export,local://backend/agrirent_dev.db,124,2026-12-15T04:25:21Z,Synthetic demo + registered owner listings
+EXT-GOV-01,Government of India Agrimachinery Portal (SMAM),official_primary,https://agrimachinery.nic.in/,0,2026-12-15T04:31:19Z,No bulk CSV/Excel on homepage; downloaded public PDF (https://agrimachinery.nic.in/Files/FAQFMDBT.pdf).
+EXT-GOV-02,FARMECH Farm Machinery Testing & Specifications Portal,official_primary,https://farmech.dac.gov.in/,492,2026-12-15T04:31:19Z,Downloaded public structured file from https://farmech.dac.gov.in/files/Implement_Master.xlsx
+EXT-ICAR-01,ICAR-CIAE Portal,official_primary,https://ciae.res.in/,0,2026-12-15T04:31:19Z,No bulk CSV/Excel available; PDF link returned HTTP 404.
+EXT-ICAR-02,ICAR Official Portal,official_primary,https://icar.org.in/,0,2026-12-15T04:31:19Z,No bulk CSV/Excel on homepage; downloaded public PDF (https://icar.org.in/sites/default/files/2026-11/Notification.pdf).
+EXT-KVK-01,KVK Knowledge Network,official_primary,https://kvk.icar.gov.in/,0,2026-12-15T04:31:19Z,Portal unreachable from current environment (ConnectError: [Errno 11001] getaddrinfo failed)
+EXT-SUP-01,TractorGyan Public Tractor Specifications,supplementary_commercial,https://tractorgyan.com/,0,2026-12-15T04:31:19Z,No bulk downloadable CSV/Excel or direct PDF dataset found on public landing page.

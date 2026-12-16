@@ -1,0 +1,10 @@
+dataset_file,record_count,export_date
+equipment_master.csv,1052,2026-12-15T04:25:21Z
+equipment_specifications.csv,1052,2026-12-15T04:25:21Z
+rental_listings.csv,124,2026-12-15T04:25:21Z
+equipment_compatibility.csv,124,2026-12-15T04:25:21Z
+farmer_requirements.csv,2,2026-12-15T04:25:21Z
+recommendation_training.csv,124,2026-12-15T04:25:21Z
+raw/external_farmech_implements_raw.csv,492,2026-12-15T09:58:43Z
+processed/combined_equipment_dataset.csv,1535,2026-12-15T09:58:43Z
+processed/classification_dataset.csv,1295,2026-12-15T09:58:43Z
