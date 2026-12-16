@@ -8,6 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Centralized settings for AgriRent AI backend."""
 
+    ENVIRONMENT: str = "development"
     DATABASE_URL: str = "sqlite:///./agrirent_dev.db"
     SECRET_KEY: str = "change-me-in-production-agrirent-secret-key"
     ALGORITHM: str = "HS256"

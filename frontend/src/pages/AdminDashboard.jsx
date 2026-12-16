@@ -51,6 +51,7 @@ export default function AdminDashboard() {
   const [catalogSearch, setCatalogSearch] = useState('')
   const [systemStatus, setSystemStatus] = useState(null)
   const [mlEval, setMlEval] = useState(null)
+  const [researchData, setResearchData] = useState(null)
   const [importFile, setImportFile] = useState(null)
   const [importPreview, setImportPreview] = useState(null)
   const [lastBatchId, setLastBatchId] = useState('')
@@ -66,8 +67,9 @@ export default function AdminDashboard() {
       api.get('/api/admin/catalog', { params: { page: 1, page_size: 25, search: catalogSearch || undefined } }),
       api.get('/api/admin/system-status'),
       api.get('/api/recommendations/evaluation'),
+      api.get('/api/admin/research-analytics'),
     ])
-      .then(([sRes, uRes, eRes, bRes, rRes, cRes, sysRes, mlRes]) => {
+      .then(([sRes, uRes, eRes, bRes, rRes, cRes, sysRes, mlRes, resRes]) => {
         setStats(sRes.data)
         setUsers(uRes.data || [])
         setEquipment(eRes.data || [])
@@ -77,6 +79,7 @@ export default function AdminDashboard() {
         setCatalogTotal(cRes.data?.total || 0)
         setSystemStatus(sysRes.data || null)
         setMlEval(mlRes.data || null)
+        setResearchData(resRes.data || null)
       })
       .catch(() => {})
   }
@@ -474,12 +477,21 @@ export default function AdminDashboard() {
               <h3 className="text-[17px] font-bold text-[#102C24]">ML Engine & Honest Evaluation</h3>
               {mlEval ? (
                 <div className="mt-4 space-y-2 text-sm text-[#202923]">
-                  <p><strong>Model Version:</strong> {mlEval.model_version}</p>
-                  <p><strong>Algorithm:</strong> {mlEval.algorithm}</p>
+                  <p><strong>Recommender:</strong> {mlEval.model_version}</p>
                   <p>
                     <strong>Synthetic Demo Metrics:</strong> P@3={mlEval.synthetic_benchmark.metrics['precision@3']},
-                    R@3={mlEval.synthetic_benchmark.metrics['recall@3']}
+                    R@3={mlEval.synthetic_benchmark.metrics['recall@3']},
+                    HR@3={mlEval.synthetic_benchmark.metrics['hit_rate@3']},
+                    Coverage={mlEval.synthetic_benchmark.metrics['recommendation_coverage']}
                   </p>
+                  {researchData?.ml_analytics?.classification?.metrics && (
+                    <p>
+                      <strong>Classifier ({researchData.ml_analytics.classification.best_algorithm}):</strong>{' '}
+                      Acc={researchData.ml_analytics.classification.metrics.accuracy},
+                      F1={researchData.ml_analytics.classification.metrics.f1_weighted}{' '}
+                      (Trained: {researchData.ml_analytics.last_trained_at?.slice(0, 10)})
+                    </p>
+                  )}
                   <p className="text-xs text-amber-800">{mlEval.synthetic_benchmark.disclaimer}</p>
                   <p>
                     <strong>Real Telemetry:</strong> {mlEval.real_usage_telemetry.total_recommendation_queries} queries,{' '}
@@ -491,6 +503,58 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
+
+          {researchData && (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="agri-card rounded-2xl p-6">
+                <h3 className="text-[17px] font-bold text-[#102C24]">Dataset Analytics (CSV & External Sources)</h3>
+                <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-[#202923]">
+                  <div className="rounded-xl bg-[#FAFAF6] p-3 border border-[#DDE7D5]">
+                    <div className="text-[#737D75]">SQL Master Catalogue</div>
+                    <div className="text-lg font-extrabold text-[#102C24]">{researchData.dataset_analytics.sql_catalog_records}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAFAF6] p-3 border border-[#DDE7D5]">
+                    <div className="text-[#737D75]">GoI FARMECH Records</div>
+                    <div className="text-lg font-extrabold text-[#174B38]">{researchData.dataset_analytics.external_farmech_records}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAFAF6] p-3 border border-[#DDE7D5]">
+                    <div className="text-[#737D75]">Cleaned Combined CSV</div>
+                    <div className="text-lg font-extrabold text-[#102C24]">{researchData.dataset_analytics.cleaned_combined_records}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAFAF6] p-3 border border-[#DDE7D5]">
+                    <div className="text-[#737D75]">Duplicates Removed</div>
+                    <div className="text-lg font-extrabold text-[#102C24]">{researchData.dataset_analytics.duplicates_removed}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="agri-card rounded-2xl p-6">
+                <h3 className="text-[17px] font-bold text-[#102C24]">Marketplace Analytics (Live SQL)</h3>
+                <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-[#202923]">
+                  <div className="rounded-xl bg-[#FAFAF6] p-3 border border-[#DDE7D5]">
+                    <div className="text-[#737D75]">Registered Farmers / Owners</div>
+                    <div className="text-lg font-extrabold text-[#102C24]">
+                      {researchData.marketplace_analytics.registered_farmers} / {researchData.marketplace_analytics.registered_owners}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAFAF6] p-3 border border-[#DDE7D5]">
+                    <div className="text-[#737D75]">Owner vs Demo Listings</div>
+                    <div className="text-lg font-extrabold text-[#174B38]">
+                      {researchData.marketplace_analytics.actual_owner_listings} / {researchData.marketplace_analytics.demo_listings}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAFAF6] p-3 border border-[#DDE7D5]">
+                    <div className="text-[#737D75]">Total Bookings</div>
+                    <div className="text-lg font-extrabold text-[#102C24]">{researchData.marketplace_analytics.total_bookings}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAFAF6] p-3 border border-[#DDE7D5]">
+                    <div className="text-[#737D75]">Completed Rentals</div>
+                    <div className="text-lg font-extrabold text-[#102C24]">{researchData.marketplace_analytics.completed_rentals}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="agri-card rounded-2xl p-6">
             <h3 className="flex items-center gap-2 text-[17px] font-bold text-[#102C24]">

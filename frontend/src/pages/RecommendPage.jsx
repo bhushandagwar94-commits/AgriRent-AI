@@ -1,13 +1,16 @@
-import { useState } from 'react'
-import { Sparkles, ThumbsUp, ThumbsDown } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Sparkles, ThumbsUp, ThumbsDown, RotateCcw, Scale } from 'lucide-react'
 import api from '../services/api'
 import EquipmentCard from '../components/EquipmentCard'
+import EquipmentCompareModal from '../components/EquipmentCompareModal'
 import { AgriAuroraBackground } from '../components/AgriBackground'
 import BlurText from '../components/reactbits/BlurText'
 import { AnimatedBanner, FadeInSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives'
 import { useLanguage } from '../context/LanguageContext'
 import {
   ALL_CROPS,
+  EQUIPMENT_CATEGORIES_BY_GROUP,
   FARMING_ACTIVITIES,
   INDIA_STATES_AND_DISTRICTS,
   REGIONAL_CROPS_BY_STATE,
@@ -16,21 +19,44 @@ import { acresToHectares, hectaresToAcres } from '../utils/formatters'
 
 export default function RecommendPage() {
   const { lang, t } = useLanguage()
+  const [searchParams] = useSearchParams()
+  const [step, setStep] = useState(0) // 0 = All fields, 1..3 = Guided steps
   const [form, setForm] = useState({
-    state: 'Maharashtra',
-    district: 'Wardha',
+    state: searchParams.get('state') || 'Maharashtra',
+    district: searchParams.get('district') || 'Wardha',
     village: '',
-    crop_type: 'Cotton',
-    land_size_acres: '3',
+    crop_type: searchParams.get('crop') || 'Cotton',
+    land_size_acres: searchParams.get('acres') || '3',
     land_unit: 'acres',
-    farming_activity: 'Land Preparation',
+    farming_activity: searchParams.get('activity') || 'Land Preparation',
+    equipment_category: searchParams.get('category') || 'all',
     soil_type: 'All',
     rental_days: '1',
-    max_daily_budget: '2000',
+    max_daily_budget: searchParams.get('budget') || '2000',
     start_date: '',
     end_date: '',
   })
+
+  useEffect(() => {
+    const crop = searchParams.get('crop')
+    const acres = searchParams.get('acres')
+    const activity = searchParams.get('activity')
+    const budget = searchParams.get('budget')
+    const category = searchParams.get('category')
+    if (crop || acres || activity || budget || category) {
+      setForm((p) => ({
+        ...p,
+        ...(crop ? { crop_type: crop } : {}),
+        ...(acres ? { land_size_acres: acres } : {}),
+        ...(activity ? { farming_activity: activity } : {}),
+        ...(budget ? { max_daily_budget: budget } : {}),
+        ...(category ? { equipment_category: category } : {}),
+      }))
+    }
+  }, [searchParams])
   const [result, setResult] = useState(null)
+  const [compareItems, setCompareItems] = useState([])
+  const [showCompareModal, setShowCompareModal] = useState(false)
   const [feedbackMap, setFeedbackMap] = useState({})
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -45,6 +71,7 @@ export default function RecommendPage() {
         land_size_acres: Number(form.land_size_acres),
         land_unit: form.land_unit,
         farming_activity: form.farming_activity,
+        equipment_category: form.equipment_category === 'all' ? null : form.equipment_category,
         soil_type: form.soil_type === 'All' ? null : form.soil_type,
         rental_days: Number(form.rental_days) || 1,
         max_daily_budget: Number(form.max_daily_budget),
@@ -63,6 +90,14 @@ export default function RecommendPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const toggleCompareItem = (eq) => {
+    setCompareItems((prev) => {
+      if (prev.some((p) => p.id === eq.id)) return prev.filter((p) => p.id !== eq.id)
+      if (prev.length >= 3) return [...prev.slice(1), eq]
+      return [...prev, eq]
+    })
   }
 
   const submitFeedback = async (equipmentId, feedbackType) => {
@@ -112,7 +147,34 @@ export default function RecommendPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="agri-card mt-8 rounded-2xl p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE7D5] pb-4">
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            {[
+              { id: 0, label: 'All Steps' },
+              { id: 1, label: '1. Location & Farm' },
+              { id: 2, label: '2. Activity & Category' },
+              { id: 3, label: '3. Budget & Dates' },
+            ].map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setStep(s.id)}
+                className={`rounded-full px-3 py-1 transition ${
+                  step === s.id
+                    ? 'bg-[#174B38] text-white'
+                    : 'border border-[#DDE7D5] bg-[#FAFAF6] text-[#102C24] hover:bg-[#DDE7D5]'
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs text-[#647067]">Guided Smart Equipment Finder</span>
+        </div>
+
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {(step === 0 || step === 1) && (
+            <>
           <div>
             <label className="agri-label">{t('recommend.state')}</label>
             <select
@@ -206,7 +268,11 @@ export default function RecommendPage() {
             />
             <p className="mt-1.5 text-[12px] text-[#647067]">≈ {convertedValue}</p>
           </div>
+            </>
+          )}
 
+          {(step === 0 || step === 2 || step === 3) && (
+            <>
           <div>
             <label className="agri-label">{t('recommend.maxBudget')}</label>
             <input
@@ -228,6 +294,20 @@ export default function RecommendPage() {
               onChange={(e) => setForm((p) => ({ ...p, start_date: e.target.value }))}
               className="agri-input"
             />
+          </div>
+
+          <div>
+            <label className="agri-label">Equipment Category (Optional)</label>
+            <select
+              value={form.equipment_category}
+              onChange={(e) => setForm((p) => ({ ...p, equipment_category: e.target.value }))}
+              className="agri-input"
+            >
+              <option value="all">All Equipment Categories</option>
+              {Object.keys(EQUIPMENT_CATEGORIES_BY_GROUP).map((grp) => (
+                <option key={grp} value={grp}>{grp}</option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -267,9 +347,22 @@ export default function RecommendPage() {
               className="agri-input"
             />
           </div>
+            </>
+          )}
         </div>
 
-        <div className="mt-6 flex justify-end">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex gap-2">
+            {step > 0 && step < 3 && (
+              <button
+                type="button"
+                onClick={() => setStep((s) => s + 1)}
+                className="btn-outline px-4 text-sm"
+              >
+                Next Step &rarr;
+              </button>
+            )}
+          </div>
           <button
             type="submit"
             disabled={loading}
@@ -290,7 +383,12 @@ export default function RecommendPage() {
       {result && (
         <FadeInSection className="mt-10">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DDE7D5] bg-[#DDE7D5]/60 px-4 py-3 text-sm text-[#102C24]">
-            <span>{result.message}</span>
+            <div>
+              <span>{result.message}</span>
+              <p className="mt-0.5 text-[11px] text-[#647067]">
+                Note: Match scores reflect content-based similarity to your inputs, not a model accuracy percentage.
+              </p>
+            </div>
             <span className="text-xs font-semibold">
               {t('recommend.evaluated', {
                 evaluated: result.total_evaluated,
@@ -300,8 +398,19 @@ export default function RecommendPage() {
           </div>
 
           {result.recommendations.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-[#D8D0C0] bg-white p-10 text-center text-sm text-slate-500">
-              {t('recommend.empty')}
+            <div className="mt-6 rounded-2xl border border-dashed border-[#D8D0C0] bg-white p-10 text-center text-sm text-slate-600">
+              <p>{t('recommend.empty')}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setStep(0)
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[#174B38] px-4 py-2 text-xs font-semibold text-[#174B38] hover:bg-[#EFF5EE]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Modify Requirements &amp; Try Again
+              </button>
             </div>
           ) : (
             <StaggerGrid className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -319,7 +428,19 @@ export default function RecommendPage() {
                           ? 'Thanks for your feedback!'
                           : 'Was this recommendation helpful?'}
                       </span>
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleCompareItem(rec.equipment)}
+                          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 font-semibold transition ${
+                            compareItems.some((c) => c.id === rec.equipment.id)
+                              ? 'bg-[#102C24] text-[#B7E36A]'
+                              : 'border border-[#DDE7D5] bg-white text-[#102C24] hover:bg-[#EFF5EE]'
+                          }`}
+                        >
+                          <Scale className="h-3.5 w-3.5 shrink-0" />
+                          {compareItems.some((c) => c.id === rec.equipment.id) ? 'Selected' : 'Compare'}
+                        </button>
                         <button
                           type="button"
                           onClick={() => submitFeedback(rec.equipment.id, 'helpful')}
@@ -352,6 +473,42 @@ export default function RecommendPage() {
             </StaggerGrid>
           )}
         </FadeInSection>
+      )}
+
+      {compareItems.length > 0 && (
+        <div className="fixed bottom-5 left-4 z-40 flex items-center gap-3 rounded-2xl border border-[#DDE7D5] bg-[#102C24] px-4 py-2.5 text-sm text-white shadow-xl">
+          <span className="font-semibold text-[#B7E36A]">{compareItems.length}/3 selected</span>
+          {compareItems.length >= 2 && (
+            <button
+              type="button"
+              onClick={() => setShowCompareModal(true)}
+              className="rounded-xl bg-[#B7E36A] px-3 py-1 text-xs font-bold text-[#102C24] hover:bg-[#C6EC82]"
+            >
+              Compare Now
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setCompareItems([])}
+            className="text-xs text-[#DDE7D5] hover:text-white"
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
+      {showCompareModal && compareItems.length >= 2 && (
+        <EquipmentCompareModal
+          items={compareItems}
+          onClose={() => setShowCompareModal(false)}
+          onRemove={(removeId) => {
+            setCompareItems((prev) => {
+              const next = prev.filter((p) => p.id !== removeId)
+              if (next.length < 2) setShowCompareModal(false)
+              return next
+            })
+          }}
+        />
       )}
     </div>
   )

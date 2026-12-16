@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { MapPin, Search, LayoutGrid, Map } from 'lucide-react'
+import { MapPin, Search, LayoutGrid, Map, Scale, X, Camera } from 'lucide-react'
 import api from '../services/api'
 import EquipmentCard from '../components/EquipmentCard'
+import EquipmentCompareModal from '../components/EquipmentCompareModal'
+import IndiaAvailabilityMap from '../components/IndiaAvailabilityMap'
 import { AgriParticlesBackground } from '../components/AgriBackground'
 import { EquipmentCardSkeleton, FadeInSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives'
 import { useAuth } from '../context/AuthContext'
@@ -27,6 +29,12 @@ export default function BrowseEquipmentPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState('grid')
+  const [compareItems, setCompareItems] = useState([])
+  const [showCompareModal, setShowCompareModal] = useState(false)
+  const [showPhotoModal, setShowPhotoModal] = useState(false)
+  const [photoPreview, setPhotoPreview] = useState('')
+  const [photoResult, setPhotoResult] = useState('')
+  const [photoLoading, setPhotoLoading] = useState(false)
 
   const [filters, setFilters] = useState({
     search: searchParams.get('search') || '',
@@ -95,6 +103,36 @@ export default function BrowseEquipmentPage() {
   useEffect(() => {
     loadSaved()
   }, [user])
+
+  const handlePhotoIdentify = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setPhotoPreview(URL.createObjectURL(file))
+    setPhotoLoading(true)
+    setPhotoResult('')
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const { data } = await api.post('/api/assistant/identify-image?lang=en', fd)
+      setPhotoResult(data.message || 'Image recognition model is not configured.')
+    } catch (err) {
+      setPhotoResult(err.response?.data?.detail || 'Invalid image or upload error.')
+    } finally {
+      setPhotoLoading(false)
+    }
+  }
+
+  const toggleCompareItem = (eq) => {
+    setCompareItems((prev) => {
+      if (prev.some((p) => p.id === eq.id)) {
+        return prev.filter((p) => p.id !== eq.id)
+      }
+      if (prev.length >= 3) {
+        return [...prev.slice(1), eq]
+      }
+      return [...prev, eq]
+    })
+  }
 
   const handleToggleSave = async (equipmentId, currentlySaved) => {
     if (!user || user.role !== 'farmer') return
@@ -167,6 +205,14 @@ export default function BrowseEquipmentPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowPhotoModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#B7E36A]/40 bg-[#174B38] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#1e5c45]"
+            >
+              <Camera className="h-4 w-4 text-[#B7E36A]" />
+              Identify by Photo
+            </button>
             <Link
               to="/catalog"
               className="inline-flex min-h-[40px] items-center rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-[14px] font-semibold text-white transition hover:bg-white/20"
@@ -421,51 +467,43 @@ export default function BrowseEquipmentPage() {
         </FadeInSection>
       ) : viewMode === 'grid' ? (
         <StaggerGrid className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <StaggerItem key={item.id}>
-              <EquipmentCard
-                item={item}
-                isSaved={savedIds.has(item.id)}
-                onToggleSave={user?.role === 'farmer' ? handleToggleSave : null}
-              />
-            </StaggerItem>
-          ))}
+          {items.map((item) => {
+            const isCompared = compareItems.some((c) => c.id === item.id)
+            return (
+              <StaggerItem key={item.id}>
+                <div className="flex h-full flex-col gap-2">
+                  <EquipmentCard
+                    item={item}
+                    isSaved={savedIds.has(item.id)}
+                    onToggleSave={user?.role === 'farmer' ? handleToggleSave : null}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggleCompareItem(item)}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                      isCompared
+                        ? 'border-[#174B38] bg-[#DDE7D5] text-[#102C24]'
+                        : 'border-[#DDE7D5] bg-white text-[#174B38] hover:bg-[#F5F3E9]'
+                    }`}
+                  >
+                    <Scale className="h-3.5 w-3.5" />
+                    {isCompared ? 'Selected for Compare' : '+ Compare (up to 3)'}
+                  </button>
+                </div>
+              </StaggerItem>
+            )
+          })}
         </StaggerGrid>
       ) : (
-        <FadeInSection className="mt-8 space-y-6">
-          <div className="rounded-xl border border-[#DDE7D5] bg-[#DDE7D5]/60 px-4 py-3 text-xs font-medium text-[#102C24]">
-            {t('browse.regionNote')}
-          </div>
-          {Object.entries(groupedByRegion).map(([regionLabel, groupItems]) => (
-            <div key={regionLabel} className="agri-card rounded-2xl p-5">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-[#102C24]">
-                <MapPin className="h-5 w-5 text-[#174B38]" />
-                {regionLabel} ({groupItems.length})
-              </h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {groupItems.map((eq) => (
-                  <Link
-                    key={eq.id}
-                    to={`/equipment/${eq.id}`}
-                    className="flex items-center justify-between rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] p-3.5 transition hover:border-[#174B38]"
-                  >
-                    <div>
-                      <div className="text-sm font-semibold text-[#102C24]">
-                        {getLocalizedField(eq, 'name')}
-                      </div>
-                      <div className="text-xs text-[#737D75]">
-                        {eq.village} {eq.taluka ? `(${eq.taluka})` : ''} • {eq.category}
-                      </div>
-                    </div>
-                    <span className="text-sm font-bold text-[#174B38]">
-                      {formatINR(eq.rental_price_per_day)}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
-        </FadeInSection>
+        <IndiaAvailabilityMap
+          onSelectStateFilter={(st) => {
+            const next = { ...filters, state: st, district: '' }
+            setFilters(next)
+            setViewMode('grid')
+            setPage(1)
+            loadEquipment(1, next)
+          }}
+        />
       )}
 
       {totalPages > 1 && (
@@ -489,6 +527,112 @@ export default function BrowseEquipmentPage() {
           >
             {t('browse.next')}
           </button>
+        </div>
+      )}
+      {compareItems.length > 0 && (
+        <div className="fixed bottom-5 left-4 z-40 flex items-center gap-3 rounded-2xl border border-[#DDE7D5] bg-[#102C24] px-4 py-2.5 text-sm text-white shadow-xl">
+          <span className="font-semibold text-[#B7E36A]">
+            {compareItems.length}/3 selected
+          </span>
+          {compareItems.length >= 2 && (
+            <button
+              type="button"
+              onClick={() => setShowCompareModal(true)}
+              className="rounded-xl bg-[#B7E36A] px-3 py-1 text-xs font-bold text-[#102C24] hover:bg-[#C6EC82]"
+            >
+              Compare Now
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setCompareItems([])}
+            className="text-xs text-[#DDE7D5] hover:text-white"
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
+      {showCompareModal && compareItems.length >= 2 && (
+        <EquipmentCompareModal
+          items={compareItems}
+          onClose={() => setShowCompareModal(false)}
+          onRemove={(removeId) => {
+            setCompareItems((prev) => {
+              const next = prev.filter((p) => p.id !== removeId)
+              if (next.length < 2) setShowCompareModal(false)
+              return next
+            })
+          }}
+        />
+      )}
+      {showPhotoModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-[#DDE7D5] bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#DDE7D5] pb-3">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-[#102C24]">
+                <Camera className="h-5 w-5 text-[#174B38]" />
+                Equipment Photo Identification (Future-Ready)
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowPhotoModal(false)}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mt-3 text-xs text-[#647067]">
+              Upload a JPG, PNG, or WEBP photo (max 5 MB). Note: Because the repository currently has only ~1 reference image per category (41 static images total), automated vision classification is deferred until a multi-sample labelled dataset is collected.
+            </p>
+            <div className="mt-4">
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp"
+                onChange={handlePhotoIdentify}
+                className="text-sm text-[#202923]"
+              />
+            </div>
+            {photoPreview && (
+              <img
+                src={photoPreview}
+                alt="Uploaded equipment preview"
+                className="mt-3 h-40 w-full rounded-xl object-cover border border-[#DDE7D5]"
+              />
+            )}
+            {photoLoading && (
+              <p className="mt-3 text-xs text-[#737D75]">Validating image...</p>
+            )}
+            {photoResult && (
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                {photoResult}
+              </div>
+            )}
+            <div className="mt-4">
+              <div className="text-xs font-semibold text-[#102C24] mb-2">
+                Select a category to browse matching equipment:
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {Object.keys(EQUIPMENT_CATEGORIES_BY_GROUP).slice(0, 6).map((grp) => (
+                  <button
+                    key={grp}
+                    type="button"
+                    onClick={() => {
+                      const next = { ...filters, category_group: grp }
+                      setFilters(next)
+                      setShowPhotoModal(false)
+                      setViewMode('grid')
+                      setPage(1)
+                      loadEquipment(1, next)
+                    }}
+                    className="rounded-full border border-[#DDE7D5] bg-[#FAFAF6] px-3 py-1 text-xs font-semibold text-[#174B38] hover:bg-[#DDE7D5]"
+                  >
+                    {grp}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

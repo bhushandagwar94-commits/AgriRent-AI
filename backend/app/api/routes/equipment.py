@@ -159,6 +159,69 @@ def get_region_availability(db: Session = Depends(get_db)):
     }
 
 
+@router.get("/india-availability")
+def get_india_availability_map(db: Session = Depends(get_db)):
+    """Return 28-state & 8-UT rental availability strictly separated from catalogue reference counts."""
+    from app.core.india_regions import INDIA_STATES_AND_DISTRICTS
+    from app.database.seed_reference_data import UNION_TERRITORIES
+    from app.models.models import EquipmentCatalogItem
+
+    rows = (
+        db.query(
+            Equipment.id,
+            Equipment.state,
+            Equipment.district,
+            Equipment.category_group,
+            Equipment.is_available,
+            Equipment.latitude,
+            Equipment.longitude,
+        )
+        .filter(Equipment.is_active.is_(True))
+        .all()
+    )
+
+    by_state: dict[str, dict] = {}
+    with_coords = 0
+    for eq_id, st, dist, grp, avail, lat, lon in rows:
+        entry = by_state.setdefault(
+            st,
+            {"active_count": 0, "available_count": 0, "categories": set(), "districts": {}},
+        )
+        entry["active_count"] += 1
+        if avail:
+            entry["available_count"] += 1
+        if grp:
+            entry["categories"].add(grp)
+        if dist:
+            entry["districts"][dist] = entry["districts"].get(dist, 0) + 1
+        if lat is not None and lon is not None:
+            with_coords += 1
+
+    states_payload = []
+    for st_name in INDIA_STATES_AND_DISTRICTS.keys():
+        info = by_state.get(st_name)
+        states_payload.append(
+            {
+                "state": st_name,
+                "is_union_territory": st_name in UNION_TERRITORIES,
+                "active_count": info["active_count"] if info else 0,
+                "available_count": info["available_count"] if info else 0,
+                "categories": sorted(list(info["categories"])) if info else [],
+                "districts": info["districts"] if info else {},
+            }
+        )
+
+    catalog_count = db.query(EquipmentCatalogItem).filter(EquipmentCatalogItem.is_published.is_(True)).count()
+    return {
+        "total_states_and_uts": len(states_payload),
+        "catalog_reference_count": catalog_count,
+        "total_active_rentals": len(rows),
+        "total_available_rentals": sum(1 for r in rows if r[4]),
+        "listings_with_coordinates": with_coords,
+        "states": states_payload,
+    }
+
+
 @router.get("/saved/my", response_model=list[EquipmentOut])
 def get_my_saved_equipment(
     current_user: User = Depends(require_role("farmer")),
@@ -398,6 +461,55 @@ def get_equipment_detail(equipment_id: int, db: Session = Depends(get_db)):
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found.")
     return serialize_equipment(item, db)
+
+
+@router.get("/{equipment_id}/availability")
+def get_equipment_availability(equipment_id: int, db: Session = Depends(get_db)):
+    """Return non-sensitive booked, pending, and owner-blocked date ranges for calendar display."""
+    from datetime import date
+    from app.models.models import Booking, ListingAvailability
+
+    item = db.query(Equipment).filter(Equipment.id == equipment_id, Equipment.is_active.is_(True)).first()
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found.")
+
+    today = date.today()
+    bookings = (
+        db.query(Booking.start_date, Booking.end_date, Booking.status)
+        .filter(
+            Booking.equipment_id == equipment_id,
+            Booking.status.in_(["approved", "pending"]),
+            Booking.end_date >= today,
+        )
+        .all()
+    )
+    blocks = (
+        db.query(ListingAvailability.available_from, ListingAvailability.available_to, ListingAvailability.reason)
+        .filter(
+            ListingAvailability.listing_id == equipment_id,
+            ListingAvailability.is_blocked.is_(True),
+            ListingAvailability.available_to >= today,
+        )
+        .all()
+    )
+    return {
+        "equipment_id": equipment_id,
+        "is_available": item.is_available,
+        "booked_ranges": [
+            {"start_date": b[0].isoformat(), "end_date": b[1].isoformat()}
+            for b in bookings
+            if b[2] == "approved"
+        ],
+        "pending_ranges": [
+            {"start_date": b[0].isoformat(), "end_date": b[1].isoformat()}
+            for b in bookings
+            if b[2] == "pending"
+        ],
+        "blocked_ranges": [
+            {"start_date": blk[0].isoformat(), "end_date": blk[1].isoformat(), "reason": blk[2]}
+            for blk in blocks
+        ],
+    }
 
 
 @router.post("/upload-image")

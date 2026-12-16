@@ -304,18 +304,21 @@ def process_chat_message(
             end_date=end_d,
         )
         ctx["last_equipment_ids"] = [c["id"] for c in ml_res["cards"]]
+        from urllib.parse import urlencode
+        rec_qs = urlencode({"crop": crop, "acres": f"{eff_acres:g}", "activity": activity, "budget": f"{eff_budget:g}"})
+        rec_url = f"/recommend?{rec_qs}"
         if not ml_res["cards"]:
             return {
                 "reply": t_msg(lang, "ml_empty"),
                 "lang": lang,
-                "actions": [{"label": "AI Recommendations", "url": "/recommend"}, {"label": "Browse Equipment", "url": "/equipment"}],
+                "actions": [{"label": "Open Smart Equipment Finder", "url": rec_url}, {"label": "Browse Equipment", "url": "/equipment"}],
                 "context": ctx,
             }
         return {
             "reply": t_msg(lang, "ml_intro", crop=crop, acres=f"{eff_acres:g}", activity=activity, budget=f"{eff_budget:,.0f}"),
             "lang": lang,
             "results": ml_res["cards"],
-            "actions": [{"label": "Open Full AI Recommender", "url": "/recommend"}],
+            "actions": [{"label": "Open Smart Equipment Finder", "url": rec_url}],
             "context": ctx,
         }
 

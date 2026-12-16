@@ -25,6 +25,8 @@ import {
 } from 'lucide-react'
 import api from '../services/api'
 import EquipmentCard from '../components/EquipmentCard'
+import EquipmentSpotlight from '../components/EquipmentSpotlight'
+import IndiaAvailabilityMap from '../components/IndiaAvailabilityMap'
 import SpecularButton from '../components/SpecularButton'
 import { AgriAuroraBackground, HeroGhostFibersBackground } from '../components/AgriBackground'
 import BlurText from '../components/reactbits/BlurText'
@@ -66,7 +68,7 @@ export default function HomePage() {
 
   const [featured, setFeatured] = useState([])
   const [regions, setRegions] = useState({ states: [], districts: [], stats: null })
-  const [showAllStates, setShowAllStates] = useState(false)
+  const [catalogCounts, setCatalogCounts] = useState({})
   const [loading, setLoading] = useState(true)
 
   const [locState, setLocState] = useState('Maharashtra')
@@ -77,12 +79,18 @@ export default function HomePage() {
     Promise.all([
       api.get('/api/equipment', { params: { page: 1, page_size: 6 } }),
       api.get('/api/equipment/regions'),
+      api.get('/api/catalog/categories'),
     ])
-      .then(([eqRes, regRes]) => {
+      .then(([eqRes, regRes, catRes]) => {
         setFeatured(eqRes.data.items || [])
         setRegions(regRes.data || { states: [], districts: [], stats: null })
+        const map = {}
+        for (const c of catRes.data?.categories || []) {
+          map[c.name.toLowerCase()] = c.count || 0
+        }
+        setCatalogCounts(map)
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false))
   }, [])
 
@@ -166,7 +174,7 @@ export default function HomePage() {
                 baseColor="#65a30d"
                 intensity={1.0}
                 idleIntensity={0.4}
-                onClick={() => navigate('/recommend')}
+                onClick={() => navigate('/equipment?available_only=true')}
                 className="text-[16px] font-bold"
               >
                 <Sparkles className="h-4 w-4" />
@@ -373,6 +381,16 @@ export default function HomePage() {
                         <p className="mt-1.5 text-[14px] leading-relaxed text-[#737D75] line-clamp-2">
                           {subTypes.slice(0, 3).join(' • ')}
                         </p>
+                        <div className="mt-auto pt-3 flex items-center justify-between border-t border-[#EFF5EE] text-xs">
+                          <span className="font-semibold text-[#174B38]">
+                            {catalogCounts[cat.name.toLowerCase()]
+                              ? `${catalogCounts[cat.name.toLowerCase()]} reference models`
+                              : 'Explore Category'}
+                          </span>
+                          <span className="font-bold text-[#102C24] group-hover:underline">
+                            Explore &rarr;
+                          </span>
+                        </div>
                       </div>
                     </Link>
                   </SpotlightCard>
@@ -382,6 +400,8 @@ export default function HomePage() {
           </StaggerGrid>
         </FadeContent>
       </section>
+
+      <EquipmentSpotlight liveListings={featured} />
 
       {/* AI Recommendation Editorial Showcase */}
       <FadeInSection className="border-b border-[#DDE7D5] bg-white py-16">
@@ -429,51 +449,16 @@ export default function HomePage() {
         </div>
       </FadeInSection>
 
-      {/* Region-Wise Equipment Availability */}
+      {/* Interactive India Equipment Availability Map */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-[30px] font-extrabold sm:text-[36px]">{t('home.regionAvailability')}</h2>
-            <p className="mt-1.5 text-[16px] text-[#737D75]">{t('home.regionSub')}</p>
-          </div>
-          {(regions.states || []).length > 10 && (
-            <button
-              type="button"
-              onClick={() => setShowAllStates((v) => !v)}
-              className="btn-outline"
-            >
-              {showAllStates ? t('home.showLessStates') : `${t('home.viewAllStates')} (${regions.states.length})`}
-            </button>
-          )}
+        <div>
+          <h2 className="text-[30px] font-extrabold sm:text-[36px]">{t('home.regionAvailability')}</h2>
+          <p className="mt-1.5 text-[16px] text-[#737D75]">{t('home.regionSub')}</p>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {(showAllStates ? regions.states || [] : (regions.states || []).slice(0, 12)).map((r) => (
-            <Link
-              key={r.state}
-              to={`/equipment?state=${encodeURIComponent(r.state)}`}
-              className="agri-card flex flex-col justify-between rounded-2xl p-4 hover:border-[#174B38]/40"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[16px] font-bold text-[#102C24]">
-                  <MapPin className="h-4 w-4 text-[#174B38]" />
-                  {r.state}
-                </span>
-                <span className="rounded-full bg-[#102C24] px-3 py-0.5 text-[13px] font-bold text-[#B7E36A]">
-                  {r.count}
-                </span>
-              </div>
-              <div className="mt-3 flex items-center justify-between text-[13px] text-[#737D75]">
-                <span>
-                  {r.categories_count ?? 1} {t('home.categoriesCountLabel')}
-                </span>
-                <span className="font-semibold text-[#174B38]">
-                  {r.available_count ?? r.count} {t('home.availableCountLabel')}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <IndiaAvailabilityMap
+          onSelectStateFilter={(st) => navigate(`/equipment?state=${encodeURIComponent(st)}`)}
+        />
       </section>
 
       {/* Real Platform Statistics */}

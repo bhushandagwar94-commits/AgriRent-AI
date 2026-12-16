@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { formatDateIN, formatINR } from '../utils/formatters'
 import SpringCheck from '../components/reactbits/SpringCheck'
+import BookingCalendar from '../components/BookingCalendar'
 import { AnimatedBanner, FadeInSection } from '../components/MotionPrimitives'
 
 export default function EquipmentDetailPage() {
@@ -21,6 +22,7 @@ export default function EquipmentDetailPage() {
 
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
+  const [backendEstimate, setBackendEstimate] = useState(null)
   const [withOperator, setWithOperator] = useState(false)
   const [notes, setNotes] = useState('')
   const [bookingError, setBookingError] = useState('')
@@ -50,7 +52,24 @@ export default function EquipmentDetailPage() {
   }
 
   const totalDays = computeDays()
-  const estimatedCost = item ? totalDays * Number(item.rental_price_per_day) : 0
+  const estimatedCost = backendEstimate
+    ? backendEstimate.estimated_total
+    : item
+      ? totalDays * Number(item.rental_price_per_day)
+      : 0
+
+  useEffect(() => {
+    if (!id || !startDate || !endDate || endDate < startDate) {
+      setBackendEstimate(null)
+      return
+    }
+    api
+      .get('/api/bookings/estimate', {
+        params: { equipment_id: Number(id), start_date: startDate, end_date: endDate },
+      })
+      .then(({ data }) => setBackendEstimate(data))
+      .catch(() => setBackendEstimate(null))
+  }, [id, startDate, endDate])
 
   const handleBooking = async (e) => {
     e.preventDefault()
@@ -282,6 +301,15 @@ export default function EquipmentDetailPage() {
             </AnimatedBanner>
 
             <form onSubmit={handleBooking} className="mt-5 space-y-4">
+              <BookingCalendar
+                equipmentId={Number(id)}
+                startDate={startDate}
+                endDate={endDate}
+                onSelectRange={(s, e) => {
+                  setStartDate(s)
+                  setEndDate(e)
+                }}
+              />
               <div>
                 <label className="agri-label">{t('detail.startDate')}</label>
                 <input
@@ -337,7 +365,7 @@ export default function EquipmentDetailPage() {
                 />
               </div>
 
-              {totalDays > 0 && (
+              {totalDays > 0 ? (
                 <div className="rounded-xl border border-[#DDE7D5] bg-[#DDE7D5]/55 p-3.5 text-sm text-[#102C24] space-y-1">
                   <div className="flex justify-between">
                     <span>{t('detail.dailyPrice')}:</span>
@@ -351,6 +379,28 @@ export default function EquipmentDetailPage() {
                     <span>{t('detail.totalCost')}:</span>
                     <span>{formatINR(estimatedCost)}</span>
                   </div>
+                  <p className="pt-1 text-[11px] text-[#647067]">
+                    Estimate based on listed owner rate; final quotation confirmed upon owner approval.
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-[#DDE7D5] bg-[#FAFAF6] p-3 text-xs text-[#202923] space-y-1">
+                  <div className="font-semibold text-[#102C24]">Quick Rental Cost Estimate</div>
+                  <div className="flex justify-between">
+                    <span>1 Day / Unit ({item.pricing_unit}):</span>
+                    <span className="font-bold">{formatINR(item.rental_price_per_day)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>3 Days Estimate:</span>
+                    <span className="font-bold">{formatINR(Number(item.rental_price_per_day) * 3)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>7 Days Estimate:</span>
+                    <span className="font-bold">{formatINR(Number(item.rental_price_per_day) * 7)}</span>
+                  </div>
+                  <p className="pt-1 text-[11px] text-[#737D75]">
+                    Actual quotation may vary if operator or transport charges are agreed with the owner.
+                  </p>
                 </div>
               )}
 

@@ -184,14 +184,40 @@ def recall_at_k(recommended_ids: list[int], relevant_ids: set[int], k: int) -> f
     return hits / len(relevant_ids)
 
 
+def hit_rate_at_k(recommended_ids: list[int], relevant_ids: set[int], k: int) -> float:
+    if not relevant_ids or not recommended_ids:
+        return 0.0
+    top_k = recommended_ids[:k]
+    return 1.0 if any(eq_id in relevant_ids for eq_id in top_k) else 0.0
+
+
+def _baseline_price_rank(params: dict, top_k: int) -> list[int]:
+    """Simple baseline: filter eligible items and sort strictly by lowest daily price."""
+    from app.ml.preprocessing import clean_equipment_dataframe
+    from app.ml.recommendation import filter_eligible_equipment
+
+    df_clean = clean_equipment_dataframe(SYNTHETIC_TEST_EQUIPMENT)
+    df_elig = filter_eligible_equipment(
+        df=df_clean,
+        crop_type=params["crop_type"],
+        land_size_acres=params["land_size_acres"],
+        farming_activity=params["farming_activity"],
+        max_daily_budget=params["max_daily_budget"],
+    )
+    if df_elig.empty:
+        return []
+    return [int(x) for x in df_elig.sort_values("rental_price_per_day", ascending=True)["id"].head(top_k).tolist()]
+
+
 def run_evaluation(k_values: tuple[int, ...] = (3, 5)) -> dict[str, float]:
-    """Run Precision@K and Recall@K across synthetic test queries."""
+    """Run Precision@K, Recall@K, Hit Rate@K, Coverage, and Baseline comparison."""
     print("=== AgriRent AI Recommendation Evaluation (Synthetic Test Set) ===")
     print("Note: Metrics below are demonstration results on synthetic data only.\n")
 
     aggregates: dict[str, list[float]] = {
-        f"{metric}@{k}": [] for k in k_values for metric in ("precision", "recall")
+        f"{metric}@{k}": [] for k in k_values for metric in ("precision", "recall", "hit_rate", "baseline_precision", "baseline_recall")
     }
+    recommended_pool: set[int] = set()
 
     for q in SYNTHETIC_QUERIES:
         output = recommend_equipment(
@@ -200,21 +226,34 @@ def run_evaluation(k_values: tuple[int, ...] = (3, 5)) -> dict[str, float]:
             **q["params"],
         )
         rec_ids = [r["equipment_id"] for r in output["results"]]
+        base_ids = _baseline_price_rank(q["params"], max(k_values))
+        recommended_pool.update(rec_ids)
+
         print(f"Query: {q['name']}")
         print(f"  Expected relevant IDs: {sorted(q['relevant_ids'])}")
-        print(f"  Recommended IDs:       {rec_ids}")
+        print(f"  ML Recommended IDs:    {rec_ids}")
+        print(f"  Price Baseline IDs:    {base_ids}")
         for k in k_values:
             p = precision_at_k(rec_ids, q["relevant_ids"], k)
             r = recall_at_k(rec_ids, q["relevant_ids"], k)
+            hr = hit_rate_at_k(rec_ids, q["relevant_ids"], k)
+            bp = precision_at_k(base_ids, q["relevant_ids"], k)
+            br = recall_at_k(base_ids, q["relevant_ids"], k)
             aggregates[f"precision@{k}"].append(p)
             aggregates[f"recall@{k}"].append(r)
-            print(f"  Precision@{k}: {p:.2f} | Recall@{k}: {r:.2f}")
+            aggregates[f"hit_rate@{k}"].append(hr)
+            aggregates[f"baseline_precision@{k}"].append(bp)
+            aggregates[f"baseline_recall@{k}"].append(br)
+            print(f"  ML P@{k}: {p:.2f} R@{k}: {r:.2f} HR@{k}: {hr:.2f} | Baseline P@{k}: {bp:.2f}")
         print()
 
     summary = {
         metric: round(sum(vals) / len(vals), 4) if vals else 0.0
         for metric, vals in aggregates.items()
     }
+    summary["recommendation_coverage"] = round(
+        len(recommended_pool) / max(1, len(SYNTHETIC_TEST_EQUIPMENT)), 4
+    )
     print("Average Metrics Across Synthetic Queries:")
     for metric, value in summary.items():
         print(f"  {metric}: {value:.4f}")

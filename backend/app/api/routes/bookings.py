@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_current_user, require_role
 from app.database.session import get_db
-from app.models.models import Booking, Equipment, User
+from app.models.models import Booking, BookingStatusHistory, Equipment, ListingAvailability, User
 from app.schemas.schemas import BookingCreate, BookingOut, BookingStatusUpdate
 from app.services.serializers import serialize_booking
 
@@ -21,7 +21,7 @@ def has_date_conflict(
     end_date: date,
     exclude_booking_id: int | None = None,
 ) -> bool:
-    """Return True if an approved booking overlaps [start_date, end_date]."""
+    """Return True if an approved booking or owner block overlaps [start_date, end_date]."""
     query = db.query(Booking).filter(
         Booking.equipment_id == equipment_id,
         Booking.status == "approved",
@@ -30,7 +30,53 @@ def has_date_conflict(
     )
     if exclude_booking_id is not None:
         query = query.filter(Booking.id != exclude_booking_id)
-    return query.first() is not None
+    if query.first() is not None:
+        return True
+
+    blocked = (
+        db.query(ListingAvailability)
+        .filter(
+            ListingAvailability.listing_id == equipment_id,
+            ListingAvailability.is_blocked.is_(True),
+            ListingAvailability.available_from <= end_date,
+            ListingAvailability.available_to >= start_date,
+        )
+        .first()
+    )
+    return blocked is not None
+
+
+@router.get("/estimate")
+def estimate_booking_cost(
+    equipment_id: int,
+    start_date: date,
+    end_date: date,
+    db: Session = Depends(get_db),
+):
+    """Authoritative backend rental cost estimate & date-availability check."""
+    if end_date < start_date:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="end_date must be on or after start_date.",
+        )
+    equipment = db.query(Equipment).filter(Equipment.id == equipment_id, Equipment.is_active.is_(True)).first()
+    if not equipment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found.")
+
+    total_days = (end_date - start_date).days + 1
+    daily_rate = float(equipment.rental_price_per_day)
+    subtotal = round(daily_rate * total_days, 2)
+    conflict = has_date_conflict(db, equipment.id, start_date, end_date)
+    return {
+        "equipment_id": equipment.id,
+        "pricing_unit": equipment.pricing_unit,
+        "daily_rate": daily_rate,
+        "total_days": total_days,
+        "subtotal": subtotal,
+        "configured_security_deposit": equipment.security_deposit,
+        "estimated_total": subtotal,
+        "is_available_for_dates": bool(equipment.is_available and not conflict),
+    }
 
 
 def _booking_query(db: Session):
@@ -59,10 +105,15 @@ def create_booking(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="This equipment is currently marked as unavailable by the owner.",
         )
+    if payload.start_date < date.today():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Start date cannot be in the past.",
+        )
     if has_date_conflict(db, equipment.id, payload.start_date, payload.end_date):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Selected dates overlap with an existing approved booking for this equipment.",
+            detail="Selected dates overlap with an existing approved booking or unavailable period.",
         )
 
     total_days = (payload.end_date - payload.start_date).days + 1
@@ -83,6 +134,16 @@ def create_booking(
         notes=payload.notes.strip() if payload.notes else None,
     )
     db.add(booking)
+    db.flush()
+    db.add(
+        BookingStatusHistory(
+            booking_id=booking.id,
+            previous_status=None,
+            new_status="pending",
+            changed_by_user_id=current_user.id,
+            note="Booking requested by farmer",
+        )
+    )
     db.commit()
 
     created = _booking_query(db).filter(Booking.id == booking.id).first()

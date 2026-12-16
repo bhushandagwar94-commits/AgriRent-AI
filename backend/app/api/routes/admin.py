@@ -492,6 +492,53 @@ def get_admin_system_status(db: Session = Depends(get_db)):
     }
 
 
+@router.get("/research-analytics")
+def get_research_analytics(db: Session = Depends(get_db)):
+    """Return real Dataset, ML Evaluation, and Marketplace analytics for research reporting."""
+    from pathlib import Path
+
+    root_dir = Path(__file__).resolve().parents[4]
+    prep_path = root_dir / "dataset" / "processed" / "preprocessing_report.json"
+    eval_path = root_dir / "dataset" / "reports" / "ml_evaluation_summary.json"
+    meta_path = root_dir / "backend" / "app" / "ml" / "models" / "training_metadata.json"
+
+    prep_report = json.loads(prep_path.read_text(encoding="utf-8")) if prep_path.exists() else {}
+    eval_summary = json.loads(eval_path.read_text(encoding="utf-8")) if eval_path.exists() else {}
+    train_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+
+    total_catalog = db.query(func.count(EquipmentCatalogItem.id)).scalar() or 0
+    total_categories = db.query(func.count(EquipmentCategory.id)).scalar() or 0
+    actual_owner_listings = db.query(func.count(Equipment.id)).filter(Equipment.is_demo.is_(False)).scalar() or 0
+    demo_listings = db.query(func.count(Equipment.id)).filter(Equipment.is_demo.is_(True)).scalar() or 0
+
+    return {
+        "dataset_analytics": {
+            "sql_catalog_records": total_catalog,
+            "sql_categories": total_categories,
+            "external_farmech_records": prep_report.get("external_farmech_records", 0),
+            "sql_rental_listing_records": prep_report.get("sql_rental_listing_records", 0),
+            "cleaned_combined_records": prep_report.get("cleaned_combined_records", 0),
+            "duplicates_removed": prep_report.get("duplicates_removed", 0),
+            "classification_dataset_records": prep_report.get("classification_dataset_records", 0),
+            "missing_values_per_column": prep_report.get("missing_values_per_column", {}),
+        },
+        "ml_analytics": {
+            "model_version": train_meta.get("model_version"),
+            "last_trained_at": train_meta.get("trained_at"),
+            "classification": eval_summary.get("classification_evaluation"),
+            "recommendation": eval_summary.get("recommendation_evaluation"),
+        },
+        "marketplace_analytics": {
+            "registered_farmers": db.query(func.count(User.id)).filter(User.role == "farmer").scalar() or 0,
+            "registered_owners": db.query(func.count(User.id)).filter(User.role == "owner").scalar() or 0,
+            "actual_owner_listings": actual_owner_listings,
+            "demo_listings": demo_listings,
+            "total_bookings": db.query(func.count(Booking.id)).scalar() or 0,
+            "completed_rentals": db.query(func.count(Booking.id)).filter(Booking.status == "completed").scalar() or 0,
+        },
+    }
+
+
 @router.post("/catalog/categories", status_code=status.HTTP_201_CREATED)
 def admin_create_category(payload: AdminCategoryCreate, db: Session = Depends(get_db)):
     """Create a new standardized equipment category (prevents duplicates)."""

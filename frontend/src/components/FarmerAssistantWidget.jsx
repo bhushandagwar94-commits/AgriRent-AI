@@ -284,10 +284,10 @@ export default function FarmerAssistantWidget() {
             aria-label="AgriRent Farmer Assistant"
             className={`mb-3 flex flex-col overflow-hidden rounded-[20px] border border-[#DDE7D5] bg-[#F5F3E9] shadow-2xl ${
               isMinimized
-                ? 'w-[calc(100vw-24px)] sm:w-[380px] h-auto'
+                ? 'w-[calc(100vw-24px)] sm:w-[396px] h-auto'
                 : isMaximized
                   ? 'w-[calc(100vw-24px)] sm:w-[500px] h-[75dvh] max-h-[660px] sm:h-[620px]'
-                  : 'w-[calc(100vw-24px)] sm:w-[380px] h-[70dvh] max-h-[600px] sm:h-[540px]'
+                  : 'w-[calc(100vw-24px)] sm:w-[396px] h-[70dvh] max-h-[600px] sm:h-[540px]'
             }`}
           >
             {/* Header */}
@@ -295,27 +295,29 @@ export default function FarmerAssistantWidget() {
               onClick={() => {
                 if (isMinimized) setIsMinimized(false)
               }}
-              className={`flex shrink-0 items-center justify-between gap-2 bg-[#102C24] px-3.5 py-3 text-white ${
+              className={`flex shrink-0 items-center justify-between gap-2 bg-[#102C24] px-3 py-3 text-white ${
                 isMinimized ? 'cursor-pointer hover:bg-[#14392e]' : ''
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex flex-1 items-center gap-2 min-w-0">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#B7E36A]/40 bg-[#174B38] text-[#B7E36A]">
-                  <Bot className="h-4.5 w-4.5" />
+                  <Bot className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
-                  <div className="text-[13.5px] font-bold leading-tight text-white whitespace-nowrap">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[12.5px] font-bold leading-tight text-white">
                     AgriRent Farmer Assistant
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#B7E36A]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#B7E36A]" />
-                    {isMinimized ? 'Click to expand' : 'Online • EN / हिं / म'}
+                  <div className="flex items-center gap-1.5 truncate text-[10.5px] text-[#B7E36A]">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B7E36A]" />
+                    <span className="truncate">
+                      {isMinimized ? 'Click to expand' : 'Online • EN / हिं / म'}
+                    </span>
                   </div>
                 </div>
               </div>
 
               <div
-                className="flex shrink-0 items-center gap-1"
+                className="flex shrink-0 items-center gap-0.5"
                 onClick={(e) => e.stopPropagation()}
               >
                 {!isMinimized && (
@@ -335,7 +337,7 @@ export default function FarmerAssistantWidget() {
                       onClick={handleClear}
                       title="Clear conversation"
                       aria-label="Clear conversation"
-                      className="rounded-lg p-1.5 text-[#DDE7D5] transition hover:bg-white/10 hover:text-white"
+                      className="rounded-lg p-1 text-[#DDE7D5] transition hover:bg-white/10 hover:text-white"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -349,7 +351,7 @@ export default function FarmerAssistantWidget() {
                   }}
                   title={isMaximized ? 'Restore size' : 'Maximize chat'}
                   aria-label={isMaximized ? 'Restore size' : 'Maximize chat'}
-                  className="hidden sm:inline-flex rounded-lg p-1.5 text-[#DDE7D5] transition hover:bg-white/10 hover:text-white"
+                  className="hidden sm:inline-flex rounded-lg p-1 text-[#DDE7D5] transition hover:bg-white/10 hover:text-white"
                 >
                   {isMaximized ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
                 </button>
@@ -358,7 +360,7 @@ export default function FarmerAssistantWidget() {
                   onClick={() => setIsMinimized((v) => !v)}
                   title={isMinimized ? 'Expand chat' : 'Minimize chat'}
                   aria-label={isMinimized ? 'Expand chat' : 'Minimize chat'}
-                  className="rounded-lg p-1.5 text-[#DDE7D5] transition hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-1 text-[#DDE7D5] transition hover:bg-white/10 hover:text-white"
                 >
                   {isMinimized ? <ChevronUp className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
                 </button>

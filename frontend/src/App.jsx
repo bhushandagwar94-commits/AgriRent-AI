@@ -1,3 +1,4 @@
+import { Component } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { AuthProvider } from './context/AuthContext'
@@ -16,8 +17,37 @@ import FarmerDashboard from './pages/FarmerDashboard'
 import OwnerDashboard from './pages/OwnerDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false, message: '' }
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Unexpected rendering error' }
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto max-w-2xl p-8 text-center">
+          <h2 className="text-xl font-bold text-[#102C24]">Something went wrong</h2>
+          <p className="mt-2 text-sm text-red-700">{this.state.message}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="btn-primary mt-4"
+          >
+            Reload Page
+          </button>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
 export default function App() {
   return (
+    <ErrorBoundary>
     <MotionConfig reducedMotion="user">
       <LanguageProvider>
       <AuthProvider>
@@ -63,5 +93,6 @@ export default function App() {
       </AuthProvider>
     </LanguageProvider>
     </MotionConfig>
+    </ErrorBoundary>
   )
 }

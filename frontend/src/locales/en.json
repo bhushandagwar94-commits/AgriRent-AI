@@ -14,10 +14,10 @@
   },
   "hero": {
     "badge": "Smart Rentals. Smarter Agriculture.",
-    "title": "The Right Equipment. The Smarter Way to Farm.",
-    "subtitle": "Discover, compare and rent agricultural equipment with AI-powered recommendations tailored to your crop, land size, farming activities and budget.",
-    "findBtn": "Browse Equipment",
-    "aiBtn": "Get Recommendations"
+    "title": "Smarter Equipment Choices. Better Farming Decisions.",
+    "subtitle": "Discover, compare and rent agricultural equipment with intelligent recommendations designed around your crops, land size, farming activities and budget.",
+    "findBtn": "Find Equipment",
+    "aiBtn": "Explore Rentals"
   },
   "home": {
     "searchTitle": "Equipment Search by State, District & Category",
@@ -47,8 +47,8 @@
     "cap6": "Online rental booking management (Farmer, Owner, Admin)",
     "cap7": "Multilingual interface in English, Hindi and Marathi",
     "launchAI": "Open Recommendation Engine",
-    "regionAvailability": "Region-Wise Equipment Availability",
-    "regionSub": "Available agricultural machinery across major Indian farming states.",
+    "regionAvailability": "Explore Agricultural Equipment Across India",
+    "regionSub": "Discover agricultural equipment available for rent across Indian states.",
     "viewAllStates": "View All States",
     "showLessStates": "Show Top States",
     "categoriesCountLabel": "categories",
@@ -125,8 +125,8 @@
   },
   "recommend": {
     "badge": "India Region-Aware Content-Based Filtering + Cosine Similarity",
-    "title": "Recommendations for Your Farm",
-    "subtitle": "Select your location, crop, land size (acres or hectares), farming activity, and daily INR budget.",
+    "title": "Equipment Recommendations for Your Farm",
+    "subtitle": "Tell us about your farm and discover equipment that matches your agricultural requirements.",
     "state": "State",
     "anyState": "Any State",
     "district": "District",

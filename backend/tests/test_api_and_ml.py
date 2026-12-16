@@ -577,3 +577,131 @@ def test_chatbot_assistant_and_booking(async_db_override):
     )
     assert img_res.status_code == 200
     assert img_res.json()["recognized"] is False
+
+
+def test_phase2_availability_and_estimate(async_db_override):
+    from fastapi.testclient import TestClient
+
+    client = TestClient(app)
+
+    owner_res = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "P2 Owner",
+            "email": "p2owner@test.com",
+            "password": "Password123",
+            "role": "owner",
+            "district": "Wardha",
+            "state": "Maharashtra",
+        },
+    )
+    assert owner_res.status_code == 201
+    owner_token = owner_res.json()["access_token"]
+
+    farmer_res = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "P2 Farmer",
+            "email": "p2farmer@test.com",
+            "password": "Password123",
+            "role": "farmer",
+            "district": "Wardha",
+            "state": "Maharashtra",
+        },
+    )
+    assert farmer_res.status_code == 201
+    farmer_token = farmer_res.json()["access_token"]
+
+    eq_res = client.post(
+        "/api/equipment",
+        json={
+            "name": "P2 Rotavator 6ft",
+            "category_group": "Land Preparation",
+            "category": "Rotavator",
+            "description": "6ft heavy rotavator for soil preparation.",
+            "rental_price_per_day": 1400,
+            "min_land_size": 0.5,
+            "max_land_capacity": 6.0,
+            "village": "Seloo",
+            "district": "Wardha",
+            "state": "Maharashtra",
+            "is_available": True,
+            "supported_crops": ["Cotton"],
+            "supported_activities": ["Land Preparation"],
+        },
+        headers=_auth_header(owner_token),
+    )
+    assert eq_res.status_code == 201
+    eq_id = eq_res.json()["id"]
+
+    sd = (date.today() + timedelta(days=5)).isoformat()
+    ed = (date.today() + timedelta(days=7)).isoformat()
+
+    est = client.get(
+        "/api/bookings/estimate",
+        params={"equipment_id": eq_id, "start_date": sd, "end_date": ed},
+    )
+    assert est.status_code == 200
+    assert est.json()["total_days"] == 3
+    assert est.json()["estimated_total"] == 4200.0
+    assert est.json()["is_available_for_dates"] is True
+
+    # Past date rejected
+    past = (date.today() - timedelta(days=2)).isoformat()
+    past_res = client.post(
+        "/api/bookings",
+        json={"equipment_id": eq_id, "start_date": past, "end_date": ed},
+        headers=_auth_header(farmer_token),
+    )
+    assert past_res.status_code == 400
+
+    # Create + approve booking -> availability calendar reflects booked range
+    b_res = client.post(
+        "/api/bookings",
+        json={"equipment_id": eq_id, "start_date": sd, "end_date": ed},
+        headers=_auth_header(farmer_token),
+    )
+    assert b_res.status_code == 201
+    b_id = b_res.json()["id"]
+
+    avail_pending = client.get(f"/api/equipment/{eq_id}/availability")
+    assert avail_pending.status_code == 200
+    assert len(avail_pending.json()["pending_ranges"]) == 1
+
+    app_res = client.patch(
+        f"/api/bookings/{b_id}/status",
+        json={"status": "approved"},
+        headers=_auth_header(owner_token),
+    )
+    assert app_res.status_code == 200
+
+    avail_booked = client.get(f"/api/equipment/{eq_id}/availability")
+    assert avail_booked.status_code == 200
+    assert len(avail_booked.json()["booked_ranges"]) == 1
+
+    # Estimate now shows dates unavailable
+    est_after = client.get(
+        "/api/bookings/estimate",
+        params={"equipment_id": eq_id, "start_date": sd, "end_date": ed},
+    )
+    assert est_after.status_code == 200
+    assert est_after.json()["is_available_for_dates"] is False
+
+
+def test_phase3_india_availability_and_image_guard(async_db_override):
+    from fastapi.testclient import TestClient
+
+    client = TestClient(app)
+
+    res = client.get("/api/equipment/india-availability")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total_states_and_uts"] == 36
+    assert data["listings_with_coordinates"] == 0
+    assert "catalog_reference_count" in data
+
+    bad_img = client.post(
+        "/api/assistant/identify-image",
+        files={"file": ("notes.txt", b"hello", "text/plain")},
+    )
+    assert bad_img.status_code == 400
