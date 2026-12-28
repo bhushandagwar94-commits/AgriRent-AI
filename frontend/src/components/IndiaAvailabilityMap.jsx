@@ -53,10 +53,10 @@ function geometryToPath(geometry) {
 }
 
 function getChoroplethColor(activeCount) {
-  if (!activeCount || activeCount === 0) return '#E5E7EB' // Neutral grey
-  if (activeCount < 65) return '#B7E36A' // Low (1–64): Lime
-  if (activeCount < 80) return '#2E7D5B' // Medium (65–79): Emerald
-  return '#102C24' // High (80+): Deep Forest Green
+  if (!activeCount || activeCount === 0) return '#E5E7EB' // Zero: Neutral Grey
+  if (activeCount < 65) return '#DDE7D5' // Low density (1–64): Light Sage
+  if (activeCount < 80) return '#174B38' // Moderate density (65–79): Emerald
+  return '#102C24' // Higher / Very High density (80+): Forest Green
 }
 
 export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
@@ -250,20 +250,38 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
             {geoFeatures.map((feat) => {
               const info = stateStatsByName[feat.name.toLowerCase()]
               const count = info?.active_count || 0
+              const isVeryHigh = count >= 90
               const isSelected =
                 selectedState && feat.name.toLowerCase() === selectedState.toLowerCase()
               const isHovered =
                 hoveredState && hoveredState.name.toLowerCase() === feat.name.toLowerCase()
 
+              const selectThisState = () => {
+                setSelectedState(feat.name)
+                setSelectedDistrict('')
+                setCategoryFilter('')
+              }
+
               return (
                 <path
                   key={feat.id}
                   d={feat.d}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`${feat.name}: ${count} active rental listings`}
                   fill={getChoroplethColor(count)}
-                  stroke={isSelected ? '#B7E36A' : isHovered ? '#102C24' : '#FFFFFF'}
-                  strokeWidth={isSelected ? 2.5 : isHovered ? 1.8 : 0.9}
-                  fillOpacity={isSelected ? 1 : isHovered ? 0.95 : 0.88}
-                  className="transition-colors duration-150"
+                  stroke={
+                    isSelected
+                      ? '#B7E36A'
+                      : isHovered
+                        ? '#102C24'
+                        : isVeryHigh
+                          ? '#B7E36A'
+                          : '#FFFFFF'
+                  }
+                  strokeWidth={isSelected ? 2.6 : isHovered ? 1.8 : isVeryHigh ? 1.35 : 0.9}
+                  fillOpacity={isSelected ? 1 : isHovered ? 0.95 : 0.92}
+                  className="transition-colors duration-150 focus:outline-none"
                   onMouseEnter={() =>
                     setHoveredState({
                       name: feat.name,
@@ -271,11 +289,15 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
                       categoriesCount: info?.categories?.length || 0,
                     })
                   }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      selectThisState()
+                    }
+                  }}
                   onClick={(e) => {
                     e.stopPropagation()
-                    setSelectedState(feat.name)
-                    setSelectedDistrict('')
-                    setCategoryFilter('')
+                    selectThisState()
                   }}
                 />
               )
@@ -308,13 +330,16 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
               <span className="h-3 w-3 rounded-xs border border-slate-300 bg-[#E5E7EB]" /> 0 listings
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-xs bg-[#B7E36A]" /> 1–64
+              <span className="h-3 w-3 rounded-xs border border-[#9FB596] bg-[#DDE7D5]" /> 1–64 (Low)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-xs bg-[#2E7D5B]" /> 65–79
+              <span className="h-3 w-3 rounded-xs bg-[#174B38]" /> 65–79 (Moderate)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-xs bg-[#102C24]" /> 80+
+              <span className="h-3 w-3 rounded-xs bg-[#102C24]" /> 80–89 (High)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded-xs border-2 border-[#B7E36A] bg-[#102C24]" /> 90+ (Very High)
             </span>
           </div>
         </div>
@@ -392,13 +417,41 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
               ))}
             </div>
           ) : listings.length === 0 ? (
-            <div className="flex items-start gap-2 rounded-xl border border-dashed border-[#D8D0C0] bg-[#FAFAF6] p-4 text-xs text-[#647067]">
-              <Info className="h-4 w-4 shrink-0 text-[#174B38]" />
-              <span>
-                {selectedState
-                  ? `No active rental listings are currently available in ${selectedDistrict || selectedState}.`
-                  : 'No active rental listings found.'}
-              </span>
+            <div className="rounded-xl border border-dashed border-[#D8D0C0] bg-[#FAFAF6] p-4 space-y-3">
+              <div className="flex items-start gap-2 text-xs text-[#102C24]">
+                <Info className="h-4 w-4 shrink-0 text-[#174B38] mt-0.5" />
+                <div>
+                  <p className="font-bold">
+                    No live rentals in {selectedDistrict || selectedState || 'this region'} yet.
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#647067]">
+                    Active owner listings are shown separately from reference equipment models. You can explore the reference catalogue or list your own machinery to expand local availability.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Link
+                  to={
+                    categoryFilter
+                      ? `/catalog?category=${encodeURIComponent(categoryFilter)}`
+                      : '/catalog'
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#174B38] bg-white px-3 py-2 text-xs font-bold text-[#102C24] transition hover:bg-[#DDE7D5]"
+                >
+                  Browse {Number(mapData?.catalog_reference_count || 0).toLocaleString('en-IN')} Equipment Models
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <p className="text-[10.5px] text-[#737D75]">
+                  Catalogue models are reference specifications and are not automatically bookable for rent.
+                </p>
+                <Link
+                  to="/register?role=owner"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#102C24] px-3 py-2 text-xs font-bold text-[#B7E36A] transition hover:bg-[#174B38]"
+                >
+                  List Your Equipment
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
           ) : (
             listings.map((eq) => (

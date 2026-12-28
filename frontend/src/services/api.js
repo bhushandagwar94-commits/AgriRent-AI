@@ -2,6 +2,7 @@ import axios from 'axios'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '',
+  timeout: 15000,
 })
 
 api.interceptors.request.use((config) => {
@@ -12,5 +13,29 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-export default api
+api.interceptors.response.use(
+  (response) => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('agrirent:backend-ok'))
+    }
+    return response
+  },
+  (error) => {
+    if (typeof window !== 'undefined') {
+      // Only treat network/gateway failures (no response or 502/503/504) as potential server unavailability,
+      // never normal 4xx/500 application errors.
+      const status = error?.response?.status
+      const isNetworkFailure = !error?.response || status === 502 || status === 503 || status === 504
+      if (isNetworkFailure) {
+        window.dispatchEvent(
+          new CustomEvent('agrirent:network-issue', {
+            detail: { online: navigator.onLine, status: status || 0 },
+          })
+        )
+      }
+    }
+    return Promise.reject(error)
+  }
+)
 
+export default api

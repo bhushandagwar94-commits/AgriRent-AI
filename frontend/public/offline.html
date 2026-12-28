@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#102C24" />
+    <title>Offline — AgriRent AI</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F5F3E9;
+        color: #202923;
+        font-family: system-ui, -apple-system, sans-serif;
+        padding: 1.5rem;
+      }
+      .card {
+        max-width: 440px;
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #DDE7D5;
+        border-radius: 1.25rem;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 12px 32px -8px rgba(16, 44, 36, 0.12);
+      }
+      .badge {
+        display: inline-block;
+        background: #102C24;
+        color: #B7E36A;
+        font-weight: 700;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 9999px;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.35rem;
+        color: #102C24;
+      }
+      p {
+        margin: 0 0 1.25rem;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        color: #647067;
+      }
+      .status {
+        margin: 0 0 1rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 0.75rem;
+        background: #FAFAF6;
+        border: 1px solid #DDE7D5;
+        font-size: 0.82rem;
+        color: #102C24;
+        display: none;
+      }
+      .status.visible {
+        display: block;
+      }
+      button {
+        background: #B7E36A;
+        color: #102C24;
+        border: none;
+        border-radius: 0.875rem;
+        padding: 0.75rem 1.4rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        background: #C6EC82;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div id="badge" class="badge">AgriRent AI • Offline</div>
+      <h1 id="title">You are currently offline</h1>
+      <p id="message">
+        Live equipment bookings, login, AI recommendations, and Farmer Assistant require an active internet connection. Please reconnect and try again.
+      </p>
+      <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+      <button id="retryBtn" type="button">Try Again</button>
+    </main>
+
+    <script>
+      const titleEl = document.getElementById('title')
+      const messageEl = document.getElementById('message')
+      const badgeEl = document.getElementById('badge')
+      const statusEl = document.getElementById('statusBox')
+      const retryBtn = document.getElementById('retryBtn')
+
+      function showStatus(text) {
+        statusEl.textContent = text
+        statusEl.classList.add('visible')
+      }
+
+      async function checkConnectivity() {
+        retryBtn.disabled = true
+        retryBtn.textContent = 'Checking...'
+
+        if (!navigator.onLine) {
+          badgeEl.textContent = 'AgriRent AI • Offline'
+          titleEl.textContent = 'You are currently offline'
+          messageEl.textContent =
+            'Live equipment bookings, login, AI recommendations, and Farmer Assistant require an active internet connection. Please reconnect and try again.'
+          showStatus('Device internet is still disconnected. Please check Wi-Fi or mobile data.')
+          retryBtn.disabled = false
+          retryBtn.textContent = 'Try Again'
+          return
+        }
+
+        try {
+          const res = await fetch('/api/health', { cache: 'no-store' })
+          if (res.ok) {
+            showStatus('Connection restored! Returning to AgriRent AI...')
+            window.location.replace('/')
+            return
+          }
+          throw new Error('Backend returned ' + res.status)
+        } catch (_err) {
+          badgeEl.textContent = 'AgriRent AI • Server Unreachable'
+          titleEl.textContent = 'Unable to connect to AgriRent AI services'
+          messageEl.textContent =
+            'Your internet connection appears to be working, but our application server is currently unreachable. Please try again.'
+          showStatus('Health check to /api/health failed. The backend server may be restarting or offline.')
+        } finally {
+          retryBtn.disabled = false
+          retryBtn.textContent = 'Try Again'
+        }
+      }
+
+      retryBtn.addEventListener('click', checkConnectivity)
+      window.addEventListener('online', checkConnectivity)
+    </script>
+  </body>
+</html>

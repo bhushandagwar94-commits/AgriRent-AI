@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Bot,
+  Calendar,
   Camera,
   ChevronUp,
   Maximize2,
@@ -33,27 +34,21 @@ const WELCOME_BY_LANG = {
 
 const QUICK_ACTIONS = {
   en: [
-    { label: 'Find Agricultural Equipment', query: 'Find agricultural equipment' },
-    { label: 'Recommend Equipment', query: 'Recommend equipment for Cotton 3 acres' },
-    { label: 'Check Rental Prices', query: 'Check rental prices for tractor and rotavator' },
-    { label: 'Find Water Pumps', query: 'I need a water pump' },
-    { label: 'Find Sprayers', query: 'Find sprayers' },
-    { label: 'Help with Booking', query: 'How to book equipment?' },
+    { label: 'Tractor for 5 acres of soybean', query: 'Tractor for 5 acres of soybean' },
+    { label: 'Rotavator under ₹1500 per day', query: 'Rotavator under ₹1500 per day' },
+    { label: 'Compare two pumps', query: 'Compare two water pumps' },
+    { label: 'Help with booking', query: 'How to book equipment?' },
   ],
   hi: [
-    { label: 'कृषि उपकरण खोजें', query: 'कृषि उपकरण खोजें' },
-    { label: 'उपकरण सुझाव', query: 'कपास 3 एकड़ के लिए उपकरण सुझाव दें' },
-    { label: 'किराया दरें देखें', query: 'ट्रैक्टर और रोटावेटर का किराया भाव बताएं' },
-    { label: 'पानी का पंप खोजें', query: 'मुझे पानी का पंप चाहिए' },
-    { label: 'स्प्रेयर खोजें', query: 'स्प्रेयर दिखाएं' },
+    { label: '5 एकड़ सोयाबीन के लिए ट्रैक्टर', query: '5 एकड़ सोयाबीन के लिए ट्रैक्टर' },
+    { label: '₹1500/दिन में रोटावेटर', query: '₹1500/दिन में रोटावेटर' },
+    { label: 'दो पंप की तुलना करें', query: 'दो पानी के पंप की तुलना करें' },
     { label: 'बुकिंग सहायता', query: 'उपकरण कैसे बुक करें?' },
   ],
   mr: [
-    { label: 'शेती अवजारे शोधा', query: 'शेती अवजारे शोधा' },
-    { label: 'अवजार शिफारस', query: 'कापूस 3 एकरसाठी अवजारे शिफारस करा' },
-    { label: 'भाडे दर पहा', query: 'ट्रॅक्टर आणि रोटाव्हेटरचा भाडे दर सांगा' },
-    { label: 'पाण्याचा पंप शोधा', query: 'मला पाण्याचा पंप हवा आहे' },
-    { label: 'फवारणी यंत्र शोधा', query: 'फवारणी यंत्र दाखवा' },
+    { label: '५ एकर सोयाबीनसाठी ट्रॅक्टर', query: '५ एकर सोयाबीनसाठी ट्रॅक्टर' },
+    { label: 'रोटावेटर भाड्याने हवा', query: 'रोटावेटर भाड्याने हवा' },
+    { label: 'पंपांची तुलना करा', query: 'दोन पाण्याच्या पंपांची तुलना करा' },
     { label: 'बुकिंग मदत', query: 'अवजारे बुक कसे करायचे?' },
   ],
 }
@@ -78,6 +73,7 @@ export default function FarmerAssistantWidget() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [isListening, setIsListening] = useState(false)
+  const [voiceNotice, setVoiceNotice] = useState('')
   const [compareIds, setCompareIds] = useState([])
   const [context, setContext] = useState({})
   const [messages, setMessages] = useState([
@@ -95,6 +91,7 @@ export default function FarmerAssistantWidget() {
 
   const endRef = useRef(null)
   const fileInputRef = useRef(null)
+  const recognitionRef = useRef(null)
   const voiceSupported = isVoiceSearchSupported()
 
   useEffect(() => {
@@ -132,25 +129,57 @@ export default function FarmerAssistantWidget() {
     })
   }
 
+  const stopVoiceInput = () => {
+    try {
+      recognitionRef.current?.stop()
+    } catch {
+      // ignore stop errors
+    }
+    setIsListening(false)
+  }
+
   const handleVoiceInput = () => {
-    if (!voiceSupported || isListening) return
+    if (isListening) {
+      stopVoiceInput()
+      return
+    }
+    setVoiceNotice('')
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SpeechRec) return
+    if (!SpeechRec) {
+      setVoiceNotice('Voice input is not supported in this browser. Please type your message.')
+      return
+    }
     try {
       const rec = new SpeechRec()
+      recognitionRef.current = rec
       rec.lang = getSpeechLocale(chatLang)
       rec.interimResults = false
       rec.maxAlternatives = 1
       setIsListening(true)
       rec.onresult = (event) => {
         const transcript = event.results?.[0]?.[0]?.transcript || ''
-        if (transcript) setInput((prev) => (prev ? `${prev} ${transcript}` : transcript))
+        if (transcript) {
+          setInput((prev) => (prev ? `${prev} ${transcript}` : transcript))
+        }
       }
-      rec.onerror = () => setIsListening(false)
-      rec.onend = () => setIsListening(false)
+      rec.onerror = (event) => {
+        setIsListening(false)
+        if (event?.error === 'not-allowed' || event?.error === 'service-not-allowed') {
+          setVoiceNotice('Microphone permission denied. Allow mic access or type your message.')
+        } else if (event?.error === 'no-speech') {
+          setVoiceNotice('No speech detected. Try speaking clearly or type below.')
+        } else {
+          setVoiceNotice('Speech recognition unavailable (requires browser & internet support).')
+        }
+      }
+      rec.onend = () => {
+        setIsListening(false)
+        recognitionRef.current = null
+      }
       rec.start()
     } catch {
       setIsListening(false)
+      setVoiceNotice('Could not start voice input. Please type your message.')
     }
   }
 
@@ -272,7 +301,7 @@ export default function FarmerAssistantWidget() {
   const quickList = QUICK_ACTIONS[chatLang] || QUICK_ACTIONS.en
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-20 right-3 z-50 md:bottom-6 md:right-6">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -487,7 +516,7 @@ export default function FarmerAssistantWidget() {
                                   >
                                     View Details
                                   </Link>
-                                  {isRental && (
+                                  {isRental ? (
                                     <>
                                       <button
                                         type="button"
@@ -498,8 +527,16 @@ export default function FarmerAssistantWidget() {
                                             : 'border-[#DDE7D5] bg-white text-[#174B38] hover:bg-[#F5F3E9]'
                                         }`}
                                       >
-                                        {isSelectedCompare ? '✓ Compare' : '+ Compare'}
+                                        {isSelectedCompare ? '✓ Compare' : 'Compare'}
                                       </button>
+                                      <Link
+                                        to={`/equipment/${item.id}#booking-calendar`}
+                                        onClick={() => setIsMinimized(true)}
+                                        className="inline-flex items-center gap-1 rounded-lg border border-[#DDE7D5] bg-[#F5F3E9] px-2 py-1 text-[11px] font-semibold text-[#102C24] hover:bg-[#DDE7D5]"
+                                      >
+                                        <Calendar className="h-3 w-3 text-[#174B38]" />
+                                        Check Calendar
+                                      </Link>
                                       <button
                                         type="button"
                                         onClick={() => sendMessage(`Calculate rental cost for #${item.id} for 3 days`)}
@@ -507,14 +544,11 @@ export default function FarmerAssistantWidget() {
                                       >
                                         Calc 3d
                                       </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => sendMessage(`Book #${item.id}`)}
-                                        className="rounded-lg bg-[#B7E36A] px-2.5 py-1 text-[11px] font-bold text-[#102C24] hover:bg-[#C6EC82]"
-                                      >
-                                        Book
-                                      </button>
                                     </>
+                                  ) : (
+                                    <span className="text-[10.5px] font-medium text-[#647067]">
+                                      Reference equipment — no live rental listing.
+                                    </span>
                                   )}
                                 </div>
                               </div>
@@ -624,6 +658,38 @@ export default function FarmerAssistantWidget() {
                   </div>
                 )}
 
+                {/* Voice Recording / Notice Banner */}
+                {(isListening || voiceNotice) && (
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#DDE7D5] bg-[#FAFAF6] px-3 py-1.5 text-[11px]">
+                    {isListening ? (
+                      <>
+                        <span className="flex items-center gap-1.5 font-semibold text-red-700">
+                          <span className="h-2 w-2 rounded-full bg-red-600 animate-pulse" />
+                          Listening ({getSpeechLocale(chatLang)})... Speak now, then review text.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={stopVoiceInput}
+                          className="rounded-md bg-red-100 px-2 py-0.5 font-bold text-red-700 hover:bg-red-200"
+                        >
+                          Stop
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-[#647067]">{voiceNotice}</span>
+                        <button
+                          type="button"
+                          onClick={() => setVoiceNotice('')}
+                          className="font-semibold text-[#174B38] hover:underline"
+                        >
+                          Dismiss
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+
                 {/* Input bar */}
                 <form
                   onSubmit={(e) => {
@@ -648,21 +714,27 @@ export default function FarmerAssistantWidget() {
                   >
                     <Camera className="h-4 w-4" />
                   </button>
-                  {voiceSupported && (
-                    <button
-                      type="button"
-                      onClick={handleVoiceInput}
-                      title={isListening ? 'Listening...' : 'Voice input'}
-                      aria-label="Voice input"
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
-                        isListening
-                          ? 'border-red-400 bg-red-50 text-red-600'
+                  <button
+                    type="button"
+                    onClick={handleVoiceInput}
+                    title={
+                      !voiceSupported
+                        ? 'Speech input not supported in this browser'
+                        : isListening
+                          ? 'Stop voice input'
+                          : 'Voice input (review before sending)'
+                    }
+                    aria-label={isListening ? 'Stop voice input' : 'Voice input'}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
+                      isListening
+                        ? 'border-red-400 bg-red-50 text-red-600'
+                        : !voiceSupported
+                          ? 'border-[#DDE7D5] bg-[#F5F3E9] text-[#94A39B]'
                           : 'border-[#DDE7D5] bg-[#F5F3E9] text-[#174B38] hover:bg-[#DDE7D5]'
-                      }`}
-                    >
-                      {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                    </button>
-                  )}
+                    }`}
+                  >
+                    {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                  </button>
                   <input
                     type="text"
                     value={input}

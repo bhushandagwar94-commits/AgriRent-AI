@@ -7,6 +7,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { formatDateIN, formatINR } from '../utils/formatters'
 import SpringCheck from '../components/reactbits/SpringCheck'
 import BookingCalendar from '../components/BookingCalendar'
+import RentalCostExplainer from '../components/RentalCostExplainer'
 import { AnimatedBanner, FadeInSection } from '../components/MotionPrimitives'
 
 export default function EquipmentDetailPage() {
@@ -254,6 +255,8 @@ export default function EquipmentDetailPage() {
             </div>
           </div>
 
+          <RentalCostExplainer item={item} selectedDays={totalDays} />
+
           <FadeInSection className="agri-card rounded-2xl p-6">
             <h2 className="text-[20px] font-bold">{t('detail.farmerReviews', { count: reviews.length })}</h2>
             {reviews.length === 0 ? (
@@ -301,15 +304,17 @@ export default function EquipmentDetailPage() {
             </AnimatedBanner>
 
             <form onSubmit={handleBooking} className="mt-5 space-y-4">
-              <BookingCalendar
-                equipmentId={Number(id)}
-                startDate={startDate}
-                endDate={endDate}
-                onSelectRange={(s, e) => {
-                  setStartDate(s)
-                  setEndDate(e)
-                }}
-              />
+              <div id="booking-calendar">
+                <BookingCalendar
+                  equipmentId={Number(id)}
+                  startDate={startDate}
+                  endDate={endDate}
+                  onSelectRange={(s, e) => {
+                    setStartDate(s)
+                    setEndDate(e)
+                  }}
+                />
+              </div>
               <div>
                 <label className="agri-label">{t('detail.startDate')}</label>
                 <input
@@ -403,6 +408,20 @@ export default function EquipmentDetailPage() {
                   </p>
                 </div>
               )}
+
+              <AnimatedBanner show={Boolean(bookingError)}>
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+                  {bookingError}
+                </div>
+              </AnimatedBanner>
+              <AnimatedBanner show={Boolean(bookingSuccess)}>
+                <div className="rounded-xl border border-green-200 bg-green-50 px-3.5 py-2.5 text-sm font-medium text-green-800">
+                  {bookingSuccess}{' '}
+                  <Link to="/farmer" className="font-semibold underline">
+                    {t('detail.goToDashboard')}
+                  </Link>
+                </div>
+              </AnimatedBanner>
 
               <button
                 type="submit"

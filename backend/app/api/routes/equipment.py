@@ -197,17 +197,64 @@ def get_india_availability_map(db: Session = Depends(get_db)):
         if lat is not None and lon is not None:
             with_coords += 1
 
+    state_codes = {
+        "Andhra Pradesh": "AP",
+        "Arunachal Pradesh": "AR",
+        "Assam": "AS",
+        "Bihar": "BR",
+        "Chhattisgarh": "CG",
+        "Goa": "GA",
+        "Gujarat": "GJ",
+        "Haryana": "HR",
+        "Himachal Pradesh": "HP",
+        "Jharkhand": "JH",
+        "Karnataka": "KA",
+        "Kerala": "KL",
+        "Madhya Pradesh": "MP",
+        "Maharashtra": "MH",
+        "Manipur": "MN",
+        "Meghalaya": "ML",
+        "Mizoram": "MZ",
+        "Nagaland": "NL",
+        "Odisha": "OD",
+        "Punjab": "PB",
+        "Rajasthan": "RJ",
+        "Sikkim": "SK",
+        "Tamil Nadu": "TN",
+        "Telangana": "TS",
+        "Tripura": "TR",
+        "Uttar Pradesh": "UP",
+        "Uttarakhand": "UK",
+        "West Bengal": "WB",
+        "Andaman and Nicobar Islands": "AN",
+        "Chandigarh": "CH",
+        "Dadra and Nagar Haveli and Daman and Diu": "DN",
+        "Delhi": "DL",
+        "Jammu and Kashmir": "JK",
+        "Ladakh": "LA",
+        "Lakshadweep": "LD",
+        "Puducherry": "PY",
+    }
+
     states_payload = []
     for st_name in INDIA_STATES_AND_DISTRICTS.keys():
         info = by_state.get(st_name)
+        active_cnt = info["active_count"] if info else 0
+        avail_cnt = info["available_count"] if info else 0
+        dists = info["districts"] if info else {}
         states_payload.append(
             {
                 "state": st_name,
+                "state_name": st_name,
+                "state_code": state_codes.get(st_name, st_name[:2].upper()),
                 "is_union_territory": st_name in UNION_TERRITORIES,
-                "active_count": info["active_count"] if info else 0,
-                "available_count": info["available_count"] if info else 0,
+                "active_count": active_cnt,
+                "active_listing_count": active_cnt,
+                "available_count": avail_cnt,
+                "available_listing_count": avail_cnt,
+                "district_count": len(dists),
                 "categories": sorted(list(info["categories"])) if info else [],
-                "districts": info["districts"] if info else {},
+                "districts": dists,
             }
         )
 

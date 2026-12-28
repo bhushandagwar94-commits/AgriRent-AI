@@ -57,9 +57,13 @@ class AssistantActionLink(BaseModel):
 class AssistantChatResponse(BaseModel):
     reply: str
     lang: str
+    message: str | None = None
+    language: str | None = None
     results: list[AssistantEquipmentCard] = []
+    equipment_matches: list[dict[str, Any]] = []
     comparison: list[dict[str, Any]] = []
     actions: list[AssistantActionLink] = []
+    suggested_actions: list[str] = []
     follow_up_suggestions: list[str] = []
     context: dict[str, Any] = {}
 
@@ -78,7 +82,33 @@ def farmer_assistant_chat(
         context=payload.context,
         current_user=current_user,
     )
-    return AssistantChatResponse(**output)
+    matches = [
+        {
+            "equipment_id": item.get("id"),
+            "listing_id": item.get("id") if item.get("source") == "rental" else None,
+            "name": item.get("name"),
+            "category": item.get("category"),
+            "image": item.get("image_url"),
+            "specifications": {"summary": item.get("specs")} if item.get("specs") else {},
+            "rental_price": item.get("price_per_day"),
+            "availability_status": (
+                "available"
+                if item.get("source") == "rental" and item.get("is_available")
+                else "unavailable"
+                if item.get("source") == "rental"
+                else "reference_only"
+            ),
+            "match_score": item.get("match_score"),
+        }
+        for item in output.get("results", [])
+    ]
+    return AssistantChatResponse(
+        **output,
+        message=output.get("reply"),
+        language=output.get("lang"),
+        equipment_matches=matches,
+        suggested_actions=output.get("follow_up_suggestions", []),
+    )
 
 
 @router.post("/identify-image")
