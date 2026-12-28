@@ -580,14 +580,31 @@ async def upload_equipment_image(
             detail=f"Image exceeds maximum size of {settings.MAX_UPLOAD_SIZE_MB} MB.",
         )
 
-    from app.services.supabase_service import upload_to_supabase_storage
+    from app.services.supabase_service import is_supabase_api_configured, upload_to_supabase_storage
 
-    remote_url = upload_to_supabase_storage(
-        content,
-        file.filename or f"upload{ext}",
-        file.content_type or "image/jpeg",
+    requires_persistent_storage = (
+        settings.STORAGE_BACKEND.lower() == "supabase"
+        or settings.ENVIRONMENT.lower() == "production"
     )
-    if remote_url:
+    if requires_persistent_storage:
+        if not is_supabase_api_configured():
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=(
+                    "Persistent object storage is not configured. "
+                    "Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and SUPABASE_STORAGE_BUCKET."
+                ),
+            )
+        remote_url = upload_to_supabase_storage(
+            content,
+            file.filename or f"upload{ext}",
+            file.content_type or "image/jpeg",
+        )
+        if not remote_url:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Failed to upload image to Supabase Storage. Verify bucket and credentials.",
+            )
         return {"image_url": remote_url, "storage": "supabase"}
 
     upload_dir = Path(settings.UPLOAD_DIR)

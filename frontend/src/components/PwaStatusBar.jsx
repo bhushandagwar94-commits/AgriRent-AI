@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Download, RefreshCw, WifiOff, X } from 'lucide-react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { API_BASE_URL } from '../services/api'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
 const INSTALL_DISMISSED_KEY = 'agrirent_install_dismissed'
 
 export default function PwaStatusBar() {
@@ -48,7 +48,7 @@ export default function PwaStatusBar() {
 
     setIsOffline(false)
     try {
-      const res = await fetch(`${API_BASE}/api/health`, { cache: 'no-store' })
+      const res = await fetch(`${API_BASE_URL}/api/health`, { cache: 'no-store' })
       if (res.ok) {
         setBackendUnavailable(false)
         setRetryFeedback('')

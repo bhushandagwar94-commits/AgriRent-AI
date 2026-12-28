@@ -20,4 +20,10 @@ services:
       - key: FRONTEND_ORIGIN
         sync: false
       - key: STORAGE_BACKEND
-        value: local
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: equipment-images
