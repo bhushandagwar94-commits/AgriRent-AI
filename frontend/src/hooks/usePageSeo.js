@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const SITE_URL = 'https://agrirent-ai-by-bhushan.vercel.app'
+const SITE_URL = 'https://agrirent-ai-by-bhushan-dagwar.vercel.app'
 const DEFAULT_IMAGE = `${SITE_URL}/images/hero-india-farm.jpg`
 
 function setMetaTag(attrName, attrValue, content) {
