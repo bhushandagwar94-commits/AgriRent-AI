@@ -8,7 +8,8 @@ export const API_BASE_URL = (
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  // Allow up to 65s for Render free-tier cold-start wakeups (~30-50s)
+  timeout: 65000,
 })
 
 api.interceptors.request.use((config) => {
