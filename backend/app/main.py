@@ -1,6 +1,7 @@
 """Main FastAPI application entry point for AgriRent AI."""
 
 import logging
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -21,6 +22,20 @@ settings = get_settings()
 logger = logging.getLogger("agrirent")
 
 
+def _run_startup_seeders() -> None:
+    """Run idempotent seeders and master catalogue import."""
+    db = SessionLocal()
+    try:
+        seed_initial_data(db)
+        import_master_catalog(db)
+        seed_reference_tables(db)
+        seed_minimum_per_state(db, min_per_state=50)
+    except Exception as exc:
+        logger.exception("Startup seeding error: %s", exc)
+    finally:
+        db.close()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize database tables, upload directory, and demo seed data on startup."""
@@ -36,14 +51,11 @@ async def lifespan(app: FastAPI):
     upload_path = Path(settings.UPLOAD_DIR)
     upload_path.mkdir(parents=True, exist_ok=True)
 
-    db = SessionLocal()
-    try:
-        seed_initial_data(db)
-        import_master_catalog(db)
-        seed_reference_tables(db)
-        seed_minimum_per_state(db, min_per_state=50)
-    finally:
-        db.close()
+    if settings.ENVIRONMENT.lower() == "production":
+        # Run remote PostgreSQL seeding in a background thread so Uvicorn binds $PORT immediately on Render
+        threading.Thread(target=_run_startup_seeders, name="agrirent-seed", daemon=True).start()
+    else:
+        _run_startup_seeders()
 
     yield
 
