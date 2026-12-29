@@ -7,6 +7,7 @@ import CountUp from '../components/reactbits/CountUp'
 import { EQUIPMENT_CATEGORIES_BY_GROUP, INDIA_STATES_AND_DISTRICTS } from '../data/indiaRegions'
 import { formatDateIN, formatINR } from '../utils/formatters'
 import { AnimatedBanner, FadeInSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 const EMPTY_FORM = {
   name: '',
@@ -31,6 +32,12 @@ const EMPTY_FORM = {
 }
 
 export default function OwnerDashboard() {
+  usePageSeo({
+    title: 'Owner Dashboard | AgriRent AI',
+    description: 'Manage your agricultural machinery listings and rental requests.',
+    path: '/owner',
+    robots: 'noindex, nofollow',
+  })
   const { user } = useAuth()
   const [listings, setListings] = useState([])
   const [bookings, setBookings] = useState([])

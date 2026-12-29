@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /farmer
+Disallow: /owner
+Disallow: /admin
+
+Sitemap: https://agrirent-ai-by-bhushan.vercel.app/sitemap.xml

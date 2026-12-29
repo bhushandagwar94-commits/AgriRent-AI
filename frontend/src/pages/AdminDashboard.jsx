@@ -6,6 +6,7 @@ import DashboardShell from '../components/DashboardShell'
 import CountUp from '../components/reactbits/CountUp'
 import { formatDateIN, formatINR } from '../utils/formatters'
 import { AnimatedBanner, EASE_SMOOTH, FadeInSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 function DistributionChart({ title, rows }) {
   const max = Math.max(1, ...(rows || []).map((r) => r.count))
@@ -40,6 +41,12 @@ function DistributionChart({ title, rows }) {
 }
 
 export default function AdminDashboard() {
+  usePageSeo({
+    title: 'Admin Dashboard | AgriRent AI',
+    description: 'AgriRent AI platform administration and analytics.',
+    path: '/admin',
+    robots: 'noindex, nofollow',
+  })
   const [stats, setStats] = useState(null)
   const [tab, setTab] = useState('analytics')
   const [users, setUsers] = useState([])

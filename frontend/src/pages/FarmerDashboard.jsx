@@ -10,6 +10,7 @@ import CountUp from '../components/reactbits/CountUp'
 import { INDIA_STATES_AND_DISTRICTS } from '../data/indiaRegions'
 import { formatDateIN, formatINR } from '../utils/formatters'
 import { AnimatedBanner, FadeInSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 const STATUS_BADGE = {
   pending: 'bg-amber-100 text-amber-800',
@@ -20,6 +21,12 @@ const STATUS_BADGE = {
 }
 
 export default function FarmerDashboard() {
+  usePageSeo({
+    title: 'Farmer Dashboard | AgriRent AI',
+    description: 'Manage your agricultural equipment bookings and saved listings.',
+    path: '/farmer',
+    robots: 'noindex, nofollow',
+  })
   const { user, refreshUser } = useAuth()
   const { t } = useLanguage()
   const [bookings, setBookings] = useState([])

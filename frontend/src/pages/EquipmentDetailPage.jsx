@@ -9,6 +9,7 @@ import SpringCheck from '../components/reactbits/SpringCheck'
 import BookingCalendar from '../components/BookingCalendar'
 import RentalCostExplainer from '../components/RentalCostExplainer'
 import { AnimatedBanner, FadeInSection } from '../components/MotionPrimitives'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 export default function EquipmentDetailPage() {
   const { id } = useParams()
@@ -17,6 +18,16 @@ export default function EquipmentDetailPage() {
   const navigate = useNavigate()
 
   const [item, setItem] = useState(null)
+
+  usePageSeo({
+    title: item
+      ? `${item.name} Rental in ${item.district || ''}, ${item.state || 'India'} | AgriRent AI`
+      : 'Equipment Rental Details & Cost Calculator | AgriRent AI',
+    description: item
+      ? `Rent ${item.name} (${item.category || 'Farm Machinery'}) in ${item.district}, ${item.state} at ₹${item.rental_price_per_day}/day. Check availability calendar and Rent vs. Own cost comparison.`
+      : 'Check equipment rental availability, daily rates, and Rent vs. Own cost comparison on AgriRent AI.',
+    path: `/equipment/${id}`,
+  })
   const [activeImage, setActiveImage] = useState('')
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)

@@ -28,6 +28,7 @@ import EquipmentCard from '../components/EquipmentCard'
 import EquipmentSpotlight from '../components/EquipmentSpotlight'
 import IndiaAvailabilityMap from '../components/IndiaAvailabilityMap'
 import SpecularButton from '../components/SpecularButton'
+import { usePageSeo } from '../hooks/usePageSeo'
 import { AgriAuroraBackground, HeroGhostFibersBackground } from '../components/AgriBackground'
 import BlurText from '../components/reactbits/BlurText'
 import GradientText from '../components/reactbits/GradientText'
@@ -65,6 +66,13 @@ const CATEGORY_GROUPS = [
 export default function HomePage() {
   const { t } = useLanguage()
   const navigate = useNavigate()
+
+  usePageSeo({
+    title: 'AgriRent AI – Agricultural Equipment Rental & AI Recommendation Platform for Indian Farmers',
+    description:
+      'Discover, compare, and book tractors, rotavators, harvesters, water pumps, and farm machinery across India with AI-powered recommendations.',
+    path: '/',
+  })
 
   const [featured, setFeatured] = useState([])
   const [regions, setRegions] = useState({ states: [], districts: [], stats: null })

@@ -3,8 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { INDIA_STATES_AND_DISTRICTS } from '../data/indiaRegions'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 export default function RegisterPage() {
+  usePageSeo({
+    title: 'Register | AgriRent AI',
+    description: 'Create an AgriRent AI Farmer or Equipment Owner account.',
+    path: '/register',
+    robots: 'noindex, nofollow',
+  })
   const { register } = useAuth()
   const { t } = useLanguage()
   const navigate = useNavigate()

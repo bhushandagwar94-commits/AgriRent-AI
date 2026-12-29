@@ -16,11 +16,19 @@ import {
   INDIA_STATES_AND_DISTRICTS,
 } from '../data/indiaRegions'
 import { formatINR } from '../utils/formatters'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 export default function BrowseEquipmentPage() {
   const { user } = useAuth()
   const { t, getLocalizedField } = useLanguage()
   const [searchParams] = useSearchParams()
+
+  usePageSeo({
+    title: 'Browse Farm Machinery & Tractor Rentals in India | AgriRent AI',
+    description:
+      'Search verified agricultural equipment rentals by state, district, crop, and daily budget across India — tractors, rotavators, sprayers, harvesters, and irrigation pumps.',
+    path: '/equipment',
+  })
 
   const [items, setItems] = useState([])
   const [savedIds, setSavedIds] = useState(new Set())

@@ -2,8 +2,15 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 export default function LoginPage() {
+  usePageSeo({
+    title: 'Login | AgriRent AI',
+    description: 'Sign in to your AgriRent AI Farmer, Equipment Owner, or Admin account.',
+    path: '/login',
+    robots: 'noindex, nofollow',
+  })
   const { login } = useAuth()
   const { t } = useLanguage()
   const navigate = useNavigate()

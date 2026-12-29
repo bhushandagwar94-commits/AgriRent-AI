@@ -4,12 +4,23 @@ import { Wrench } from 'lucide-react'
 import api from '../services/api'
 import { useLanguage } from '../context/LanguageContext'
 import { formatINR } from '../utils/formatters'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 export default function CatalogDetailPage() {
   const { id } = useParams()
   const { lang, getLocalizedField } = useLanguage()
   const [item, setItem] = useState(null)
   const [loading, setLoading] = useState(true)
+
+  usePageSeo({
+    title: item
+      ? `${item.standard_name || item.name} – Equipment Specifications | AgriRent AI`
+      : 'Equipment Reference Specifications | AgriRent AI',
+    description: item
+      ? `Technical specifications and crop compatibility for ${item.standard_name || item.name} (${item.category || 'Agricultural Machinery'}) on AgriRent AI.`
+      : 'View agricultural machinery reference specifications on AgriRent AI.',
+    path: `/catalog/${id}`,
+  })
 
   useEffect(() => {
     api

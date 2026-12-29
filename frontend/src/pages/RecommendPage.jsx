@@ -16,10 +16,18 @@ import {
   REGIONAL_CROPS_BY_STATE,
 } from '../data/indiaRegions'
 import { acresToHectares, hectaresToAcres } from '../utils/formatters'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 export default function RecommendPage() {
   const { lang, t } = useLanguage()
   const [searchParams] = useSearchParams()
+
+  usePageSeo({
+    title: 'AI Smart Equipment Finder & Machinery Recommendation | AgriRent AI',
+    description:
+      'Get AI-based agricultural equipment recommendations tailored to your crop, land size in acres or hectares, farming activity, and daily rental budget.',
+    path: '/recommend',
+  })
   const [step, setStep] = useState(0) // 0 = All fields, 1..3 = Guided steps
   const [form, setForm] = useState({
     state: searchParams.get('state') || 'Maharashtra',

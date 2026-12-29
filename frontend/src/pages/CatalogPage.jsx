@@ -7,9 +7,17 @@ import { useLanguage } from '../context/LanguageContext'
 import SpotlightCard from '../components/reactbits/SpotlightCard'
 import GlareHover from '../components/reactbits/GlareHover'
 import { EASE_SMOOTH, EquipmentCardSkeleton, FadeInSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives'
+import { usePageSeo } from '../hooks/usePageSeo'
 
 export default function CatalogPage() {
   const { lang, t, getLocalizedField } = useLanguage()
+
+  usePageSeo({
+    title: 'Agricultural Equipment Reference Catalogue (1,052+ Models) | AgriRent AI',
+    description:
+      'Explore technical specifications, horsepower, and crop compatibility across 1,052+ Indian agricultural machinery models in our reference catalogue.',
+    path: '/catalog',
+  })
   const [categories, setCategories] = useState([])
   const [totalItems, setTotalItems] = useState(0)
   const [items, setItems] = useState([])
