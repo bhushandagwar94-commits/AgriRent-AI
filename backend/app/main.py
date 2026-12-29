@@ -57,8 +57,11 @@ async def lifespan(app: FastAPI):
     upload_path = Path(settings.UPLOAD_DIR)
     upload_path.mkdir(parents=True, exist_ok=True)
 
-    if settings.ENVIRONMENT.lower() == "production":
-        # Run DDL + seeding in background so Uvicorn binds $PORT immediately on Render
+    if (
+        settings.ENVIRONMENT.lower() == "production"
+        or not settings.DATABASE_URL.startswith("sqlite")
+    ):
+        # Run remote DB DDL + seeding in background so Uvicorn binds $PORT immediately on Render
         threading.Thread(
             target=_run_startup_seeders,
             kwargs={"create_tables": True},
