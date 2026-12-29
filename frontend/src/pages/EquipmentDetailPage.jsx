@@ -131,7 +131,7 @@ export default function EquipmentDetailPage() {
   const mainPhoto = activeImage || allPhotos[0] || '/images/equipment/tractor.jpg'
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-10 lg:px-8">
       <Link to="/equipment" className="text-[15px] font-semibold text-[#174B38] hover:underline">
         &larr; {t('detail.back')}
       </Link>
@@ -282,7 +282,7 @@ export default function EquipmentDetailPage() {
         </div>
 
         <div>
-          <FadeInSection delay={0.1} className="agri-card sticky top-24 rounded-2xl p-6">
+          <FadeInSection delay={0.1} className="agri-card rounded-2xl p-4 sm:p-6 lg:sticky lg:top-24">
             <h2 className="flex items-center gap-2 text-[20px] font-bold">
               <Calendar className="h-5 w-5 text-[#16A34A]" />
               {t('detail.bookingTitle')}

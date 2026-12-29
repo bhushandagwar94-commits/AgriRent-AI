@@ -221,7 +221,7 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
 
         {/* SVG Choropleth Map Container */}
         <div
-          className="relative flex-1 min-h-[430px] sm:min-h-[540px] w-full overflow-hidden rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] select-none"
+          className="relative flex-1 min-h-[320px] sm:min-h-[540px] w-full overflow-hidden rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] select-none"
           onMouseMove={handleMouseMove}
           onMouseDown={(e) => {
             if (zoom > 1) {
@@ -307,9 +307,9 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
           {/* Hover Tooltip */}
           {hoveredState && (
             <div
-              className="pointer-events-none absolute z-20 rounded-xl border border-[#B7E36A]/50 bg-[#102C24]/95 px-3 py-2 text-xs text-white shadow-lg"
+              className="pointer-events-none absolute z-20 max-w-[200px] rounded-xl border border-[#B7E36A]/50 bg-[#102C24]/95 px-3 py-2 text-xs text-white shadow-lg"
               style={{
-                left: Math.min(tooltipPos.x + 14, 480),
+                left: Math.min(tooltipPos.x + 12, 180),
                 top: Math.max(tooltipPos.y - 54, 10),
               }}
             >

@@ -210,7 +210,7 @@ export default function PwaStatusBar() {
 
       {/* Install PWA Prompt Banner */}
       {installPrompt && !dismissInstall && (
-        <div className="fixed bottom-20 left-3 right-3 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#B7E36A]/50 bg-[#102C24] px-4 py-3 text-white shadow-2xl md:bottom-5 md:left-5 md:right-auto">
+        <div className="fixed bottom-20 left-3 right-20 z-40 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl border border-[#B7E36A]/50 bg-[#102C24] px-3.5 py-2.5 text-white shadow-2xl md:bottom-5 md:left-5 md:right-auto md:px-4 md:py-3">
           <div className="min-w-0">
             <div className="text-xs font-extrabold text-[#B7E36A]">Install AgriRent AI</div>
             <div className="truncate text-[11px] text-[#DDE7D5]">

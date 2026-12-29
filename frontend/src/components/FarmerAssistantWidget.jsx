@@ -315,8 +315,8 @@ export default function FarmerAssistantWidget() {
               isMinimized
                 ? 'w-[calc(100vw-24px)] sm:w-[396px] h-auto'
                 : isMaximized
-                  ? 'w-[calc(100vw-24px)] sm:w-[500px] h-[75dvh] max-h-[660px] sm:h-[620px]'
-                  : 'w-[calc(100vw-24px)] sm:w-[396px] h-[70dvh] max-h-[600px] sm:h-[540px]'
+                  ? 'w-[calc(100vw-24px)] sm:w-[500px] h-[75dvh] max-h-[calc(100dvh-108px)] sm:h-[620px] sm:max-h-[660px]'
+                  : 'w-[calc(100vw-24px)] sm:w-[396px] h-[68dvh] max-h-[calc(100dvh-108px)] sm:h-[540px] sm:max-h-[600px]'
             }`}
           >
             {/* Header */}
