@@ -22,14 +22,22 @@ settings = get_settings()
 logger = logging.getLogger("agrirent")
 
 
-def _run_startup_seeders() -> None:
-    """Run idempotent seeders and master catalogue import."""
+def _run_startup_seeders(create_tables: bool = False) -> None:
+    """Create tables (when deferred) and run idempotent seeders."""
+    if create_tables:
+        logger.info("Creating database tables if needed...")
+        Base.metadata.create_all(bind=engine)
+        ensure_sqlite_schema()
+        logger.info("Database tables ready.")
+
     db = SessionLocal()
     try:
+        logger.info("Running startup seeders...")
         seed_initial_data(db)
         import_master_catalog(db)
         seed_reference_tables(db)
         seed_minimum_per_state(db, min_per_state=50)
+        logger.info("Startup seeders completed.")
     except Exception as exc:
         logger.exception("Startup seeding error: %s", exc)
     finally:
@@ -46,16 +54,21 @@ async def lifespan(app: FastAPI):
         logger.warning(
             "Default SECRET_KEY detected in production environment. Set a strong SECRET_KEY in environment variables."
         )
-    Base.metadata.create_all(bind=engine)
-    ensure_sqlite_schema()
     upload_path = Path(settings.UPLOAD_DIR)
     upload_path.mkdir(parents=True, exist_ok=True)
 
     if settings.ENVIRONMENT.lower() == "production":
-        # Run remote PostgreSQL seeding in a background thread so Uvicorn binds $PORT immediately on Render
-        threading.Thread(target=_run_startup_seeders, name="agrirent-seed", daemon=True).start()
+        # Run DDL + seeding in background so Uvicorn binds $PORT immediately on Render
+        threading.Thread(
+            target=_run_startup_seeders,
+            kwargs={"create_tables": True},
+            name="agrirent-init",
+            daemon=True,
+        ).start()
     else:
-        _run_startup_seeders()
+        Base.metadata.create_all(bind=engine)
+        ensure_sqlite_schema()
+        _run_startup_seeders(create_tables=False)
 
     yield
 
