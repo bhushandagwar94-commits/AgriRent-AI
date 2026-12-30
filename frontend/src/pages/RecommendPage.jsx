@@ -484,7 +484,7 @@ export default function RecommendPage() {
       )}
 
       {compareItems.length > 0 && (
-        <div className="fixed bottom-5 left-4 z-40 flex items-center gap-3 rounded-2xl border border-[#DDE7D5] bg-[#102C24] px-4 py-2.5 text-sm text-white shadow-xl">
+        <div className="fixed bottom-20 left-3 right-20 z-40 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DDE7D5] bg-[#102C24] px-3.5 py-2.5 text-sm text-white shadow-xl md:bottom-5 md:left-4 md:right-auto md:px-4">
           <span className="font-semibold text-[#B7E36A]">{compareItems.length}/3 selected</span>
           {compareItems.length >= 2 && (
             <button

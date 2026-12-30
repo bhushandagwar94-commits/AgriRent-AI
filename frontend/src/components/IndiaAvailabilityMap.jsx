@@ -221,7 +221,7 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
 
         {/* SVG Choropleth Map Container */}
         <div
-          className="relative flex-1 min-h-[320px] sm:min-h-[540px] w-full overflow-hidden rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] select-none"
+          className="relative flex-1 min-h-[280px] sm:min-h-[480px] lg:min-h-[540px] w-full overflow-hidden rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] select-none touch-pan-y"
           onMouseMove={handleMouseMove}
           onMouseDown={(e) => {
             if (zoom > 1) {
@@ -234,6 +234,23 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
             setDragging(false)
             setHoveredState(null)
           }}
+          onTouchStart={(e) => {
+            if (zoom > 1 && e.touches.length === 1) {
+              setDragging(true)
+              setDragStart({ x: e.touches[0].clientX, y: e.touches[0].clientY })
+            }
+          }}
+          onTouchMove={(e) => {
+            if (dragging && zoom > 1 && e.touches.length === 1) {
+              const t = e.touches[0]
+              setPan((prev) => ({
+                x: prev.x + (t.clientX - dragStart.x),
+                y: prev.y + (t.clientY - dragStart.y),
+              }))
+              setDragStart({ x: t.clientX, y: t.clientY })
+            }
+          }}
+          onTouchEnd={() => setDragging(false)}
         >
           <svg
             viewBox={`0 0 ${SVG_W} ${SVG_H}`}
@@ -307,9 +324,9 @@ export default function IndiaAvailabilityMap({ onSelectStateFilter }) {
           {/* Hover Tooltip */}
           {hoveredState && (
             <div
-              className="pointer-events-none absolute z-20 max-w-[200px] rounded-xl border border-[#B7E36A]/50 bg-[#102C24]/95 px-3 py-2 text-xs text-white shadow-lg"
+              className="pointer-events-none absolute z-20 max-w-[180px] rounded-xl border border-[#B7E36A]/50 bg-[#102C24]/95 px-3 py-2 text-xs text-white shadow-lg"
               style={{
-                left: Math.min(tooltipPos.x + 12, 180),
+                left: Math.max(8, Math.min(tooltipPos.x + 12, 110)),
                 top: Math.max(tooltipPos.y - 54, 10),
               }}
             >

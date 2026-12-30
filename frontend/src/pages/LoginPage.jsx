@@ -41,8 +41,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <div className="agri-card rounded-2xl p-7 sm:p-8">
+    <div className="mx-auto max-w-md px-3 py-8 sm:px-6 sm:py-14">
+      <div className="agri-card rounded-2xl p-5 sm:p-8">
         <h1 className="text-[28px] sm:text-[32px] font-bold">{t('auth.loginTitle')}</h1>
         <p className="mt-1.5 text-[15px] text-[#647067]">{t('auth.loginSub')}</p>
 

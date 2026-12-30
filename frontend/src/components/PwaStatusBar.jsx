@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AlertTriangle, Download, RefreshCw, WifiOff, X } from 'lucide-react'
+import { AlertTriangle, Download, RefreshCw, Share, Smartphone, WifiOff, X } from 'lucide-react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { API_BASE_URL } from '../services/api'
+import { usePwaInstall } from '../hooks/usePwaInstall'
 
 const INSTALL_DISMISSED_KEY = 'agrirent_install_dismissed'
 
@@ -12,7 +13,8 @@ export default function PwaStatusBar() {
   const [backendUnavailable, setBackendUnavailable] = useState(false)
   const [checking, setChecking] = useState(false)
   const [retryFeedback, setRetryFeedback] = useState('')
-  const [installPrompt, setInstallPrompt] = useState(null)
+  const { canNativeInstall, isInstalled, isIos, showGuide, setShowGuide, triggerInstall } =
+    usePwaInstall()
   const [dismissInstall, setDismissInstall] = useState(() => {
     try {
       return sessionStorage.getItem(INSTALL_DISMISSED_KEY) === '1'
@@ -90,18 +92,11 @@ export default function PwaStatusBar() {
     window.addEventListener('agrirent:backend-ok', onBackendOk)
     window.addEventListener('agrirent:network-issue', onNetworkIssue)
 
-    const onBeforeInstall = (e) => {
-      e.preventDefault()
-      setInstallPrompt(e)
-    }
-    window.addEventListener('beforeinstallprompt', onBeforeInstall)
-
     return () => {
       window.removeEventListener('offline', goOffline)
       window.removeEventListener('online', goOnline)
       window.removeEventListener('agrirent:backend-ok', onBackendOk)
       window.removeEventListener('agrirent:network-issue', onNetworkIssue)
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
     }
   }, [checkConnectivity])
 
@@ -112,16 +107,6 @@ export default function PwaStatusBar() {
     }, 10000)
     return () => clearInterval(timer)
   }, [backendUnavailable, isOffline, checkConnectivity])
-
-  const handleInstall = async () => {
-    if (!installPrompt) return
-    installPrompt.prompt()
-    try {
-      await installPrompt.userChoice
-    } finally {
-      setInstallPrompt(null)
-    }
-  }
 
   const handleDismissInstall = () => {
     setDismissInstall(true)
@@ -209,7 +194,7 @@ export default function PwaStatusBar() {
       )}
 
       {/* Install PWA Prompt Banner */}
-      {installPrompt && !dismissInstall && (
+      {canNativeInstall && !dismissInstall && !isInstalled && (
         <div className="fixed bottom-20 left-3 right-20 z-40 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl border border-[#B7E36A]/50 bg-[#102C24] px-3.5 py-2.5 text-white shadow-2xl md:bottom-5 md:left-5 md:right-auto md:px-4 md:py-3">
           <div className="min-w-0">
             <div className="text-xs font-extrabold text-[#B7E36A]">Install AgriRent AI</div>
@@ -220,7 +205,7 @@ export default function PwaStatusBar() {
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={handleInstall}
+              onClick={triggerInstall}
               className="inline-flex items-center gap-1 rounded-xl bg-[#B7E36A] px-3 py-1.5 text-xs font-bold text-[#102C24] hover:bg-[#C6EC82]"
             >
               <Download className="h-3.5 w-3.5" /> Install
@@ -233,6 +218,78 @@ export default function PwaStatusBar() {
             >
               <X className="h-4 w-4" />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Install Instructions Modal (iOS Safari / manual fallback) */}
+      {showGuide && !isInstalled && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Install AgriRent AI App"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          onClick={() => setShowGuide(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-[#DDE7D5] bg-white p-5 sm:p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#102C24] text-[#B7E36A]">
+                  <Smartphone className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#102C24]">Install AgriRent AI</h3>
+                  <p className="text-xs text-[#647067]">Use AgriRent AI as a full-screen app</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGuide(false)}
+                aria-label="Close install instructions"
+                className="rounded-lg p-1.5 text-[#647067] hover:bg-[#F5F3E9] hover:text-[#102C24]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {isIos ? (
+              <ol className="mt-4 space-y-2.5 rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] p-4 text-sm text-[#202923]">
+                <li>
+                  1. Tap the <strong className="inline-flex items-center gap-1 text-[#102C24]"><Share className="h-3.5 w-3.5" /> Share</strong> button in Safari&apos;s toolbar.
+                </li>
+                <li>
+                  2. Scroll down and tap <strong className="text-[#102C24]">Add to Home Screen</strong>.
+                </li>
+                <li>
+                  3. Tap <strong className="text-[#102C24]">Add</strong> in the top-right corner.
+                </li>
+              </ol>
+            ) : (
+              <ol className="mt-4 space-y-2.5 rounded-xl border border-[#DDE7D5] bg-[#F5F3E9] p-4 text-sm text-[#202923]">
+                <li>
+                  1. Open your browser menu (<strong className="text-[#102C24]">⋮</strong>) or look for the <strong className="text-[#102C24]">Install</strong> icon in the address bar.
+                </li>
+                <li>
+                  2. Select <strong className="text-[#102C24]">Install app</strong> or <strong className="text-[#102C24]">Add to Home screen</strong>.
+                </li>
+                <li>
+                  3. Confirm <strong className="text-[#102C24]">Install</strong> to launch AgriRent AI in standalone mode.
+                </li>
+              </ol>
+            )}
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowGuide(false)}
+                className="btn-primary text-sm"
+              >
+                Got it
+              </button>
+            </div>
           </div>
         </div>
       )}

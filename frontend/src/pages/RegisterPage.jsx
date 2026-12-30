@@ -81,8 +81,8 @@ export default function RegisterPage() {
   const districts = INDIA_STATES_AND_DISTRICTS[form.state] || []
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <div className="agri-card rounded-2xl p-6 sm:p-8">
+    <div className="mx-auto max-w-2xl px-3 py-8 sm:px-6 sm:py-12">
+      <div className="agri-card rounded-2xl p-5 sm:p-8">
         <h1 className="text-[28px] sm:text-[32px] font-bold">{t('auth.registerTitle')}</h1>
         <p className="mt-1.5 text-[15px] text-[#647067]">{t('auth.registerSub')}</p>
 

@@ -85,6 +85,20 @@
 
 <body class="bg-[#F5F3E9] text-[#202923] antialiased">
   <div id="root"></div>
+  <script>
+    window.__agrirentInstallPrompt = null;
+    window.__agrirentAppInstalled = false;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__agrirentInstallPrompt = e;
+      window.dispatchEvent(new CustomEvent('agrirent:pwa-install-change'));
+    });
+    window.addEventListener('appinstalled', function () {
+      window.__agrirentAppInstalled = true;
+      window.__agrirentInstallPrompt = null;
+      window.dispatchEvent(new CustomEvent('agrirent:pwa-install-change'));
+    });
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

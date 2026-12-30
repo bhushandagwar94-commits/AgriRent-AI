@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, Tractor, X, User, LogOut, Sparkles, Globe } from 'lucide-react'
+import { Menu, Tractor, X, User, LogOut, Sparkles, Globe, Download } from 'lucide-react'
 import PillNav from './reactbits/PillNav'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
+import { usePwaInstall } from '../hooks/usePwaInstall'
 
 function PillRouterLink({ href, ...rest }) {
   return <Link to={href || '/'} {...rest} />
@@ -13,6 +14,7 @@ function PillRouterLink({ href, ...rest }) {
 export default function Navbar() {
   const { user, logout } = useAuth()
   const { lang, setLang, t } = useLanguage()
+  const { isInstalled, triggerInstall } = usePwaInstall()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
@@ -45,12 +47,12 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#102C24]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-3 text-xl font-extrabold text-white">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#B7E36A]/35 bg-[#174B38] shadow-sm">
+      <div className="mx-auto flex h-16 sm:h-[74px] max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3 text-lg sm:text-xl font-extrabold text-white">
+          <span className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-[#B7E36A]/35 bg-[#174B38] shadow-sm">
             <Tractor className="h-5 w-5 text-[#B7E36A]" />
           </span>
-          <span className="tracking-tight font-['Manrope']">{t('brand')}</span>
+          <span className="truncate tracking-tight font-['Manrope']">{t('brand')}</span>
         </Link>
 
         <div className="hidden lg:block">
@@ -87,6 +89,17 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={triggerInstall}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#B7E36A]/35 bg-[#174B38]/80 px-3 text-[14px] font-semibold text-[#B7E36A] transition hover:bg-[#174B38]"
+              title="Install AgriRent AI App"
+            >
+              <Download className="h-4 w-4" />
+              <span>Install App</span>
+            </button>
+          )}
           <div className="flex min-h-[42px] items-center gap-1.5 rounded-xl border border-white/15 bg-[#174B38] px-3 text-[15px]">
             <Globe className="h-4 w-4 text-[#B7E36A]" />
             <select
@@ -171,18 +184,32 @@ export default function Navbar() {
                 <Sparkles className="h-4 w-4 text-[#B7E36A]" />
                 {t('nav.recommend')}
               </Link>
-              <div className="flex items-center gap-2 px-3 py-1">
-                <Globe className="h-4 w-4 text-[#B7E36A]" />
-                <select
-                  aria-label="Mobile Language Selector"
-                  value={lang}
-                  onChange={(e) => setLang(e.target.value)}
-                  className="rounded-lg border border-white/15 bg-[#174B38] px-3 py-1.5 text-sm font-semibold text-white"
-                >
-                  <option value="en">English</option>
-                  <option value="hi">हिंदी</option>
-                  <option value="mr">मराठी</option>
-                </select>
+              <div className="flex items-center justify-between gap-2 px-3 py-1">
+                <div className="flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-[#B7E36A]" />
+                  <select
+                    aria-label="Mobile Language Selector"
+                    value={lang}
+                    onChange={(e) => setLang(e.target.value)}
+                    className="rounded-lg border border-white/15 bg-[#174B38] px-3 py-1.5 text-sm font-semibold text-white"
+                  >
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="mr">मराठी</option>
+                  </select>
+                </div>
+                {!isInstalled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false)
+                      triggerInstall()
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#B7E36A]/45 bg-[#174B38] px-3 py-1.5 text-xs font-bold text-[#B7E36A]"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Install App
+                  </button>
+                )}
               </div>
               <hr className="border-white/10" />
               {user ? (

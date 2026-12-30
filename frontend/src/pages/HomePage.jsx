@@ -120,21 +120,21 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-[#102C24] text-white">
         <HeroGhostFibersBackground />
 
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16">
-          <div className="lg:col-span-7">
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-8 px-4 pb-16 pt-8 sm:gap-10 sm:px-6 sm:pb-20 sm:pt-12 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16">
+          <div className="lg:col-span-7 min-w-0">
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: EASE_SMOOTH }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#B7E36A]/35 bg-[#174B38]/90 px-4 py-1.5 text-[13px] sm:text-[14px] font-semibold tracking-wide"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#B7E36A]/35 bg-[#174B38]/90 px-3.5 py-1.5 text-[12px] sm:px-4 sm:text-[14px] font-semibold tracking-wide"
             >
-              <span className="h-2 w-2 rounded-full bg-[#B7E36A]" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#B7E36A]" />
               <GradientText colors={['#B7E36A', '#FFFFFF', '#B7E36A']} animationSpeed={9}>
                 {t('hero.badge')}
               </GradientText>
             </motion.span>
 
-            <h1 className="mt-5 text-[36px] font-extrabold leading-[1.08] text-white sm:text-[48px] lg:text-[54px]">
+            <h1 className="mt-4 sm:mt-5 text-[clamp(1.75rem,6vw,3.375rem)] font-extrabold leading-[1.1] text-white">
               <BlurText
                 key={t('hero.title')}
                 text={t('hero.title')}
@@ -152,7 +152,7 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.14, ease: EASE_SMOOTH }}
-              className="mt-5 max-w-2xl text-[17px] text-[#DDE7D5] sm:text-[19px] leading-relaxed"
+              className="mt-4 sm:mt-5 max-w-2xl text-[15.5px] text-[#DDE7D5] sm:text-[18px] lg:text-[19px] leading-relaxed"
             >
               {t('hero.subtitle')}
             </motion.p>
@@ -161,12 +161,12 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.22, ease: EASE_SMOOTH }}
-              className="mt-8 flex flex-wrap items-center gap-4"
+              className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4"
             >
               <Magnet padding={28} magnetStrength={7}>
                 <Link
                   to="/equipment"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-6 py-3 text-[16px] font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 active:scale-[0.98]"
+                  className="inline-flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 sm:px-6 py-3 text-[15px] sm:text-[16px] font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 active:scale-[0.98]"
                 >
                   <Search className="h-4 w-4 text-[#B7E36A]" />
                   {t('hero.findBtn')}
@@ -198,24 +198,24 @@ export default function HomePage() {
             transition={{ duration: 0.5, delay: 0.12, ease: EASE_SMOOTH }}
             className="relative lg:col-span-5"
           >
-            <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#174B38]/60 p-2.5 shadow-2xl">
+            <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#174B38]/60 p-2 sm:p-2.5 shadow-2xl">
               <img
                 src="/images/hero-india-farm.jpg"
                 alt={t('hero.title')}
-                className="h-72 w-full rounded-2xl object-cover sm:h-96"
+                className="h-56 w-full rounded-2xl object-cover sm:h-80 lg:h-96"
                 onError={(e) => {
                   e.currentTarget.src = '/images/equipment/tractor.jpg'
                 }}
               />
-              <div className="pointer-events-none absolute inset-2.5 rounded-2xl bg-gradient-to-t from-[#102C24]/55 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-2 sm:inset-2.5 rounded-2xl bg-gradient-to-t from-[#102C24]/55 via-transparent to-transparent" />
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Floating Marketplace Search */}
-      <section className="relative z-20 mx-auto -mt-10 max-w-6xl px-4 sm:px-6 lg:px-8">
-        <form onSubmit={handleSearch} className="agri-card rounded-2xl p-6 shadow-xl">
+      <section className="relative z-20 mx-auto -mt-8 sm:-mt-10 max-w-6xl px-4 sm:px-6 lg:px-8">
+        <form onSubmit={handleSearch} className="agri-card rounded-2xl p-4 sm:p-6 shadow-xl">
           <div className="mb-4 flex items-center justify-between">
             <span className="text-[13px] font-bold uppercase tracking-wider text-[#174B38]">
               {t('home.searchTitle')}
@@ -282,8 +282,8 @@ export default function HomePage() {
         <AnimatedContent distance={24} duration={0.55} threshold={0.15} once>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-[30px] font-extrabold sm:text-[36px]">{t('home.featuredTitle')}</h2>
-              <p className="mt-1.5 text-[16px] text-[#737D75]">{t('home.featuredSub')}</p>
+              <h2 className="text-[clamp(1.5rem,4.5vw,2.25rem)] font-extrabold leading-tight">{t('home.featuredTitle')}</h2>
+              <p className="mt-1.5 text-[15px] sm:text-[16px] text-[#737D75]">{t('home.featuredSub')}</p>
             </div>
             <Link
               to="/equipment"
@@ -321,10 +321,10 @@ export default function HomePage() {
           <AnimatedContent distance={24} duration={0.55} threshold={0.15} once>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="text-[30px] font-extrabold text-[#102C24] sm:text-[36px]">
+                <h2 className="text-[clamp(1.5rem,4.5vw,2.25rem)] font-extrabold leading-tight text-[#102C24]">
                   {t('home.categoriesTitle')}
                 </h2>
-                <p className="mt-1.5 text-[16px] text-[#737D75]">{t('home.categoriesSub')}</p>
+                <p className="mt-1.5 text-[15px] sm:text-[16px] text-[#737D75]">{t('home.categoriesSub')}</p>
               </div>
               <Link
                 to="/equipment"
@@ -420,7 +420,7 @@ export default function HomePage() {
                 <Sparkles className="h-4 w-4 text-[#174B38]" />
                 {t('home.aiSectionBadge')}
               </span>
-              <h2 className="mt-3 text-[30px] font-extrabold sm:text-[36px]">{t('home.aiSectionTitle')}</h2>
+              <h2 className="mt-3 text-[clamp(1.5rem,4.5vw,2.25rem)] font-extrabold leading-tight">{t('home.aiSectionTitle')}</h2>
               <p className="mt-3 text-[16px] sm:text-[17px] text-[#737D75] leading-relaxed">
                 {t('home.aiSectionDesc')}
               </p>
@@ -460,8 +460,8 @@ export default function HomePage() {
       {/* Interactive India Equipment Availability Map */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div>
-          <h2 className="text-[30px] font-extrabold sm:text-[36px]">{t('home.regionAvailability')}</h2>
-          <p className="mt-1.5 text-[16px] text-[#737D75]">{t('home.regionSub')}</p>
+          <h2 className="text-[clamp(1.5rem,4.5vw,2.25rem)] font-extrabold leading-tight">{t('home.regionAvailability')}</h2>
+          <p className="mt-1.5 text-[15px] sm:text-[16px] text-[#737D75]">{t('home.regionSub')}</p>
         </div>
 
         <IndiaAvailabilityMap

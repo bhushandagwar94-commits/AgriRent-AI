@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
-import { Tractor } from 'lucide-react'
+import { Download, Tractor } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
+import { usePwaInstall } from '../hooks/usePwaInstall'
 
 export default function Footer() {
   const { t } = useLanguage()
+  const { isInstalled, triggerInstall } = usePwaInstall()
 
   return (
     <footer className="border-t border-white/10 bg-[#102C24] text-[#DDE7D5]">
@@ -27,6 +29,17 @@ export default function Footer() {
             <li><Link to="/equipment" className="transition hover:text-[#B7E36A]">{t('nav.browse')}</Link></li>
             <li><Link to="/recommend" className="transition hover:text-[#B7E36A]">{t('nav.recommend')}</Link></li>
             <li><Link to="/login" className="transition hover:text-[#B7E36A]">{t('nav.login')}</Link></li>
+            {!isInstalled && (
+              <li>
+                <button
+                  type="button"
+                  onClick={triggerInstall}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#B7E36A] transition hover:underline"
+                >
+                  <Download className="h-3.5 w-3.5" /> Install AgriRent App
+                </button>
+              </li>
+            )}
           </ul>
         </div>
 

@@ -181,7 +181,7 @@ export default function EquipmentDetailPage() {
                 ))}
               </div>
             )}
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded-full bg-[#102C24] px-3 py-1 text-xs font-semibold text-[#B7E36A]">
                   {t(`categoryGroups.${item.category_group}`, { defaultValue: item.category })} • {item.category}
@@ -192,7 +192,7 @@ export default function EquipmentDetailPage() {
                 </span>
               </div>
 
-              <h1 className="mt-3 text-[32px] sm:text-[36px] font-extrabold leading-snug">{displayName}</h1>
+              <h1 className="mt-3 text-[24px] sm:text-[34px] font-extrabold leading-snug">{displayName}</h1>
               <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-[#737D75]">
                 <MapPin className="h-4 w-4 text-[#174B38]" />
                 {item.village}

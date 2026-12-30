@@ -10,11 +10,11 @@ export default function DashboardShell({
   children,
 }) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-      <div className="relative overflow-hidden flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#102C24] p-6 sm:p-7 text-white shadow-md">
+    <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 space-y-6">
+      <div className="relative overflow-hidden flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#102C24] p-4 sm:p-7 text-white shadow-md">
         <AgriParticlesBackground />
-        <div className="relative z-10">
-          <h1 className="text-[28px] sm:text-[34px] font-extrabold text-white leading-tight">{title}</h1>
+        <div className="relative z-10 min-w-0">
+          <h1 className="text-[22px] sm:text-[34px] font-extrabold text-white leading-tight">{title}</h1>
           {subtitle && <p className="mt-1.5 text-[15px] text-[#DDE7D5]">{subtitle}</p>}
         </div>
         {actions && <div className="relative z-10 flex flex-wrap items-center gap-3">{actions}</div>}
